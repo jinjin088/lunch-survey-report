@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>제주어 캘리그라피 키링 도안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Nanum+Pen+Script&family=Gowun+Dodum&display=block" rel="stylesheet">
+<style>
+  :root{--bg:#efe8dc}
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 32px 60px;background:var(--bg);font-family:'Gowun Dodum','Malgun Gothic',sans-serif;color:#3a342c}
+  header{max-width:1240px;margin:0 auto 28px}
+  h1{font-family:'East Sea Dokdo',cursive;font-weight:400;font-size:54px;margin:0;line-height:1;color:#1b1b1b}
+  header p{margin:8px 0 0;font-size:14px;color:#7a7064;line-height:1.7}
+  .grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:30px 22px}
+  figure{margin:0;text-align:center}
+  svg.k{width:280px;height:auto;display:block;margin:0 auto;overflow:visible}
+  figcaption{margin-top:6px;font-size:13px;color:#8a8073;line-height:1.6}
+  figcaption b{display:block;font-family:'East Sea Dokdo',cursive;font-weight:400;font-size:28px;color:#2a241d;line-height:1.1}
+  text.cal{font-family:'East Sea Dokdo','Nanum Pen Script',cursive;fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.6;paint-order:stroke}
+  .ol{stroke:#2b2b2b;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  .thin{stroke:#2b2b2b;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+</style>
+</head>
+<body>
+
+<!-- ───────── 공용 정의(그라데이션·그림 부품) ───────── -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#5a4a30" flood-opacity=".2"/></filter>
+  <linearGradient id="gFrost" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f6f2ea"/></linearGradient>
+  <radialGradient id="gBead" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d5dae0"/><stop offset="1" stop-color="#7d848d"/></radialGradient>
+  <linearGradient id="gMetal" x1="0" x2="1"><stop offset="0" stop-color="#8b929b"/><stop offset=".5" stop-color="#eef1f4"/><stop offset="1" stop-color="#8b929b"/></linearGradient>
+  <radialGradient id="gTang" cx=".36" cy=".34" r=".75"><stop offset="0" stop-color="#ffc56a"/><stop offset=".55" stop-color="#ff9b22"/><stop offset="1" stop-color="#e2690a"/></radialGradient>
+  <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8bd666"/><stop offset="1" stop-color="#3c8c34"/></linearGradient>
+  <linearGradient id="gCamLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f9d52"/><stop offset="1" stop-color="#1f5e2d"/></linearGradient>
+  <radialGradient id="gCam" cx=".5" cy=".85" r=".9"><stop offset="0" stop-color="#ff6b7d"/><stop offset="1" stop-color="#c5112c"/></radialGradient>
+  <radialGradient id="gStone" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#e4ddce"/><stop offset="1" stop-color="#a49c8a"/></radialGradient>
+  <linearGradient id="gHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a39b8a"/><stop offset="1" stop-color="#6c6557"/></linearGradient>
+  <linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86cdf5"/><stop offset="1" stop-color="#2a78c4"/></linearGradient>
+  <linearGradient id="gSea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#6fb8ea"/></linearGradient>
+  <linearGradient id="gDol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fbcec"/><stop offset="1" stop-color="#3f86c9"/></linearGradient>
+  <linearGradient id="gHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6ea9f"/><stop offset="1" stop-color="#8cc766"/></linearGradient>
+  <linearGradient id="gHill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8db7f"/><stop offset="1" stop-color="#5fa843"/></linearGradient>
+  <linearGradient id="gMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cbf63"/><stop offset="1" stop-color="#3f8a3c"/></linearGradient>
+  <linearGradient id="gIsle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef8e0"/><stop offset="1" stop-color="#d3ebb6"/></linearGradient>
+  <radialGradient id="gRape" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffcc12"/></radialGradient>
+  <radialGradient id="gSun" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#ffbe1a"/></radialGradient>
+  <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe6a6" stop-opacity=".95"/><stop offset="1" stop-color="#ffe6a6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gHeart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffafb"/><stop offset="1" stop-color="#fdeef1"/></linearGradient>
+
+  <!-- 귤 -->
+  <g id="tang">
+    <circle r="16" fill="url(#gTang)" class="ol"/>
+    <g fill="#d9650a" opacity=".45"><circle cx="5" cy="6" r=".9"/><circle cx="9" cy="1" r=".9"/><circle cx="2" cy="11" r=".9"/><circle cx="-6" cy="8" r=".9"/><circle cx="10" cy="8" r=".9"/></g>
+    <ellipse cx="-6" cy="-6" rx="4.5" ry="2.6" fill="#fff" opacity=".55" transform="rotate(-35 -6 -6)"/>
+    <path d="M0,-16 v-3" class="thin" stroke="#6b4a20"/>
+    <path d="M1,-18 C7,-30 22,-29 25,-23 C18,-15 8,-13 1,-18Z" fill="url(#gLeaf)" class="thin"/>
+    <path d="M3,-18 Q13,-23 23,-23" fill="none" stroke="#2f6e2a" stroke-width=".9"/>
+  </g>
+  <!-- 동백꽃 -->
+  <path id="petal" d="M0,0 C-11,-3 -13,-19 0,-21 C13,-19 11,-3 0,0Z"/>
+  <g id="cam">
+    <g fill="url(#gCam)" class="thin">
+      <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+    </g>
+    <g fill="#ff8f9d" opacity=".55"><use href="#petal" transform="rotate(36) scale(.45)"/><use href="#petal" transform="rotate(180) scale(.45)"/><use href="#petal" transform="rotate(-36) scale(.45)"/></g>
+    <circle r="6.5" fill="#ffe27a" class="thin"/>
+    <g fill="#e09a00"><circle cx="-2.5" cy="-2" r="1.2"/><circle cx="2.4" cy="-2.4" r="1.2"/><circle cx="0" cy="2.6" r="1.2"/><circle cx="-3" cy="2" r="1"/><circle cx="3.2" cy="1.6" r="1"/></g>
+  </g>
+  <g id="camleaf">
+    <path d="M0,0 C8,-11 27,-11 36,0 C27,11 8,11 0,0Z" fill="url(#gCamLeaf)" class="thin"/>
+    <path d="M2,0 H32" stroke="#a7d9a4" stroke-width="1" opacity=".8"/>
+  </g>
+  <!-- 유채꽃 한 송이 / 꽃송이 -->
+  <g id="rf">
+    <g fill="url(#gRape)" stroke="#b98a00" stroke-width=".8">
+      <ellipse cx="0" cy="-4" rx="3" ry="4"/><ellipse cx="4" cy="0" rx="4" ry="3"/><ellipse cx="0" cy="4" rx="3" ry="4"/><ellipse cx="-4" cy="0" rx="4" ry="3"/>
+    </g>
+    <circle r="1.5" fill="#f09a00"/>
+  </g>
+  <g id="rape">
+    <circle cx="-2" cy="-16" r="2.2" fill="#9ccf5a" stroke="#3c8c34" stroke-width=".8"/><circle cx="3" cy="-15" r="2" fill="#9ccf5a" stroke="#3c8c34" stroke-width=".8"/>
+    <use href="#rf" x="-5" y="-8"/><use href="#rf" x="5" y="-8"/><use href="#rf" x="-8" y="1"/><use href="#rf" x="8" y="1"/><use href="#rf" x="0" y="0"/><use href="#rf" x="-3" y="9"/><use href="#rf" x="5" y="9"/>
+  </g>
+  <!-- 구름 -->
+  <path id="cloud" d="M-22,6 C-31,6 -31,-6 -20,-6 C-20,-16 -6,-18 -2,-10 C2,-19 19,-16 16,-4 C27,-4 27,6 18,6Z" fill="#fff" stroke="#b9c2cc" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- 반짝이 -->
+  <path id="spark" d="M0,-7 C1,-2 2,-1 7,0 C2,1 1,2 0,7 C-1,2 -2,1 -7,0 C-2,-1 -1,-2 0,-7Z" fill="#ffd23f" stroke="#c98d00" stroke-width=".8"/>
+  <!-- 낙관 -->
+  <g id="seal">
+    <rect x="-9" y="-9" width="18" height="18" rx="3" fill="#d23b2f"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10" fill="#fff" style="font-family:'Nanum Pen Script',cursive">제주</text>
+  </g>
+
+  <!-- 키링 몸판 모양 -->
+  <path id="bodyA" d="M150,80 C216,76 272,106 276,172 C281,252 264,348 200,378 C162,396 132,396 98,382 C34,356 20,262 24,180 C28,112 84,84 150,80Z"/>
+  <path id="bodyB" d="M144,82 C212,72 270,110 274,180 C278,260 258,350 188,382 C142,400 94,390 62,358 C24,320 18,240 26,174 C34,116 82,90 144,82Z"/>
+  <path id="bodyC" d="M150,82 C226,82 278,140 278,230 C278,320 222,388 150,388 C78,388 22,320 22,230 C22,140 74,82 150,82Z"/>
+  <path id="bodyH" d="M150,392 C80,346 26,290 26,210 C26,150 70,116 112,120 C132,122 146,136 150,150 C154,136 168,122 188,120 C230,116 274,150 274,210 C274,290 220,346 150,392Z"/>
+  <path id="bodyJ" d="M14,246 C10,214 38,190 66,186 C84,164 116,152 148,154 C188,136 236,144 260,166 C274,170 286,182 292,198 C298,210 290,222 278,226 C266,258 238,288 204,302 C168,324 114,330 80,316 C44,306 18,280 14,246Z"/>
+  <clipPath id="clipA"><use href="#bodyA"/></clipPath>
+  <clipPath id="clipB"><use href="#bodyB"/></clipPath>
+  <clipPath id="clipC"><use href="#bodyC"/></clipPath>
+  <clipPath id="clipJ"><use href="#bodyJ"/></clipPath>
+</defs>
+</svg>
+
+<header>
+  <h1>제주어 캘리 키링 도안</h1>
+  <p>열수축 필름에 따라 그릴 때는 2.5~3배 크기로 출력해서 밑에 깔고 그리세요 · 구멍은 굽기 전에 뚫기 · 글씨는 붓펜으로 직접 쓰면 더 살아나요</p>
+</header>
+
+<main class="grid">
+
+<!-- ① 혼저옵서예 -->
+<figure>
+<svg class="k" viewBox="0 0 300 400" data-hole="150,104">
+  <use href="#bodyA" fill="url(#gFrost)" stroke="#d6cfc1" stroke-width="1.6" filter="url(#sh)"/>
+  <g clip-path="url(#clipA)">
+    <ellipse cx="150" cy="384" rx="120" ry="26" fill="#e9f3dc"/>
+  </g>
+  <text class="cal" x="146" y="196" text-anchor="middle" font-size="104">혼저</text>
+  <text class="cal" x="154" y="270" text-anchor="middle" font-size="78">옵서예</text>
+  <!-- 돌하르방 -->
+  <g transform="translate(150,376)">
+    <ellipse cx="0" cy="2" rx="32" ry="4.5" fill="#000" opacity=".08"/>
+    <path d="M-25,-54 C-30,-20 -27,-4 -19,0 L19,0 C27,-4 30,-20 25,-54Z" fill="url(#gStone)" class="ol"/>
+    <ellipse cx="0" cy="-57" rx="25" ry="23" fill="url(#gStone)" class="ol"/>
+    <path d="M-22,-68 C-22,-100 22,-100 22,-68Z" fill="url(#gHat)" class="ol"/>
+    <ellipse cx="0" cy="-68" rx="31" ry="6.5" fill="url(#gHat)" class="ol"/>
+    <path d="M-10,-90 Q0,-94 10,-90" fill="none" stroke="#c8c1b2" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <path d="M-18,-66 Q-11,-70 -4,-66 M4,-66 Q11,-70 18,-66" fill="none" class="thin"/>
+    <circle cx="-10.5" cy="-57" r="7" fill="#fff" class="thin"/><circle cx="10.5" cy="-57" r="7" fill="#fff" class="thin"/>
+    <circle cx="-9.5" cy="-56" r="3.6" fill="#222"/><circle cx="9.5" cy="-56" r="3.6" fill="#222"/>
+    <circle cx="-8.3" cy="-57.4" r="1.2" fill="#fff"/><circle cx="10.7" cy="-57.4" r="1.2" fill="#fff"/>
+    <path d="M-7.5,-46 C-7.5,-55 7.5,-55 7.5,-46 C7.5,-40 -7.5,-40 -7.5,-46Z" fill="#bfb7a5" class="thin"/>
+    <circle cx="-3" cy="-44" r="1.3" fill="#6b6355"/><circle cx="3" cy="-44" r="1.3" fill="#6b6355"/>
+    <path d="M-8,-37 Q0,-31 8,-37" fill="none" class="thin" stroke-width="1.6"/>
+    <circle cx="-18" cy="-44" r="4.5" fill="#f59aa0" opacity=".5"/><circle cx="18" cy="-44" r="4.5" fill="#f59aa0" opacity=".5"/>
+    <rect x="-21" y="-34" width="24" height="10" rx="5" fill="#c9c1b0" class="thin"/>
+    <rect x="-3" y="-22" width="24" height="10" rx="5" fill="#c9c1b0" class="thin"/>
+    <path d="M-15,-34 v4 M-9,-34 v4 M-3,-34 v4 M3,-22 v4 M9,-22 v4 M15,-22 v4" stroke="#7d7564" stroke-width=".9"/>
+    <g fill="#8f8775" opacity=".45"><circle cx="-16" cy="-10" r="1.2"/><circle cx="12" cy="-6" r="1"/><circle cx="-6" cy="-6" r="1.1"/><circle cx="-14" cy="-72" r="1"/><circle cx="15" cy="-62" r="1.1"/></g>
+  </g>
+  <!-- 동백 -->
+  <g transform="translate(86,334)"><use href="#camleaf" transform="rotate(200) translate(4,0)"/><use href="#camleaf" transform="rotate(150) translate(4,0) scale(.8)"/><use href="#cam" transform="scale(.85)"/></g>
+  <g transform="translate(216,340)"><use href="#camleaf" transform="rotate(-20) translate(4,0) scale(.85)"/><use href="#tang" transform="scale(.95)"/></g>
+  <use href="#seal" x="54" y="284"/>
+</svg>
+<figcaption><b>혼저옵서예</b>어서 오세요 · 돌하르방, 동백, 귤</figcaption>
+</figure>
+
+<!-- ② 놀멍 쉬멍 걸으멍 -->
+<figure>
+<svg class="k" viewBox="0 0 300 400" data-hole="146,106">
+  <use href="#bodyB" fill="url(#gFrost)" stroke="#d6cfc1" stroke-width="1.6" filter="url(#sh)"/>
+  <g clip-path="url(#clipB)">
+    <path d="M0,400 L0,334 C40,304 80,300 120,324 C150,342 182,306 222,292 C252,282 280,296 300,310 L300,400Z" fill="url(#gHill)" class="thin"/>
+    <path d="M0,400 L0,356 C50,342 100,352 150,364 C200,374 250,348 300,352 L300,400Z" fill="url(#gHill2)" class="thin"/>
+    <path d="M30,392 C80,370 130,372 172,350 C204,334 232,322 262,316" fill="none" stroke="#f7e8c6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M30,392 C80,370 130,372 172,350 C204,334 232,322 262,316" fill="none" stroke="#d9c39a" stroke-width="1.2" stroke-dasharray="5 6" stroke-linecap="round"/>
+    <g stroke="#4f9a3a" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M100,372 l-2,-6 M104,372 l1,-7 M108,372 l3,-5"/><path d="M236,356 l-2,-6 M240,356 l1,-7 M244,356 l3,-5"/></g>
+  </g>
+  <use href="#cloud" x="236" y="148"/>
+  <use href="#cloud" x="54" y="262" transform="scale(1)" opacity=".95"/>
+  <text class="cal" x="98" y="180" text-anchor="middle" font-size="80">놀멍</text>
+  <text class="cal" x="158" y="240" text-anchor="middle" font-size="80">쉬멍</text>
+  <text class="cal" x="158" y="292" text-anchor="middle" font-size="64">걸으멍</text>
+  <!-- 올레 리본 나무 -->
+  <g transform="translate(70,330)">
+    <rect x="-3" y="-22" width="6" height="22" fill="#8a5a2b" class="thin"/>
+    <circle cx="-9" cy="-30" r="11" fill="#6fbf56" class="thin"/><circle cx="9" cy="-32" r="12" fill="#5fae48" class="thin"/><circle cx="0" cy="-42" r="11" fill="#7fcb64" class="thin"/>
+    <path d="M5,-20 C8,-14 7,-8 10,-2" fill="none" stroke="#1f6fd1" stroke-width="3" stroke-linecap="round"/>
+    <path d="M8,-20 C11,-14 11,-8 14,-3" fill="none" stroke="#f08a1f" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- 걷는 사람 -->
+  <g transform="translate(242,328)">
+    <rect x="-13" y="-31" width="9" height="14" rx="3" fill="#e8743b" class="thin"/>
+    <path d="M-2,-15 L-6,0 M3,-15 L8,-1" stroke="#3b4a6b" stroke-width="3.4" stroke-linecap="round"/>
+    <rect x="-6.5" y="-33" width="13" height="20" rx="5" fill="#3f8fd8" class="thin"/>
+    <path d="M5,-27 L11,-19" stroke="#f1c9a0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12,-22 L16,0" stroke="#8a5a2b" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="0" cy="-39" r="6.5" fill="#ffdcb8" class="thin"/>
+    <path d="M-9,-41 Q0,-53 9,-41Z" fill="#f2c94c" class="thin"/><path d="M-11,-41 H11" class="thin"/>
+  </g>
+  <!-- 나비 -->
+  <g transform="translate(46,206) rotate(-12)">
+    <path d="M0,0 C-6,-12 -16,-10 -13,-2 C-16,4 -8,8 0,0Z" fill="#ffb3c7" class="thin"/>
+    <path d="M0,0 C6,-12 16,-10 13,-2 C16,4 8,8 0,0Z" fill="#ffd0dc" class="thin"/>
+    <path d="M0,-4 V4 M0,-4 l-3,-5 M0,-4 l3,-5" class="thin" fill="none"/>
+  </g>
+  <use href="#seal" x="240" y="212"/>
+</svg>
+<figcaption><b>놀멍 쉬멍 걸으멍</b>놀면서 쉬면서 걸으면서 · 오름 올레길 산책</figcaption>
+</figure>
+
+<!-- ③ 맨도롱 또똣 -->
+<figure>
+<svg class="k" viewBox="0 0 300 400" data-hole="150,104">
+  <use href="#bodyA" fill="url(#gFrost)" stroke="#d6cfc1" stroke-width="1.6" filter="url(#sh)"/>
+  <text class="cal" x="156" y="168" text-anchor="middle" font-size="78">맨도롱</text>
+  <text class="cal" x="122" y="256" text-anchor="middle" font-size="86">또똣</text>
+  <circle cx="150" cy="330" r="64" fill="url(#gGlow)"/>
+  <g transform="translate(92,352)"><use href="#tang" transform="scale(1.2)"/></g>
+  <g transform="translate(208,354)"><use href="#tang" transform="scale(1.15) scale(-1,1)"/></g>
+  <!-- 웃는 귤 -->
+  <g transform="translate(150,334)">
+    <circle r="38" fill="url(#gTang)" class="ol" stroke-width="2"/>
+    <g fill="#d9650a" opacity=".4"><circle cx="20" cy="14" r="1.2"/><circle cx="26" cy="2" r="1.2"/><circle cx="14" cy="26" r="1.2"/><circle cx="-24" cy="18" r="1.2"/><circle cx="-12" cy="28" r="1.2"/><circle cx="4" cy="30" r="1.2"/></g>
+    <ellipse cx="-16" cy="-17" rx="10" ry="5" fill="#fff" opacity=".5" transform="rotate(-38 -16 -17)"/>
+    <path d="M0,-38 v-6" stroke="#6b4a20" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M1,-42 C10,-60 32,-58 36,-48 C26,-38 12,-36 1,-42Z" fill="url(#gLeaf)" class="ol"/>
+    <path d="M4,-42 Q20,-50 34,-48" fill="none" stroke="#2f6e2a" stroke-width="1.1"/>
+    <path d="M-1,-42 C-10,-56 -26,-54 -28,-46 C-20,-38 -9,-37 -1,-42Z" fill="url(#gLeaf)" class="ol"/>
+    <path d="M-16,-4 Q-11,-11 -6,-4 M6,-4 Q11,-11 16,-4" fill="none" class="ol" stroke-width="2.2"/>
+    <path d="M-10,6 Q0,20 10,6 Z" fill="#8b2a1d" class="ol"/>
+    <path d="M-5,12 Q0,9 5,12 Q2,16 0,16 Q-2,16 -5,12Z" fill="#ff7b6b"/>
+    <ellipse cx="-22" cy="6" rx="6" ry="4" fill="#ff5f4f" opacity=".4"/><ellipse cx="22" cy="6" rx="6" ry="4" fill="#ff5f4f" opacity=".4"/>
+  </g>
+  <g stroke="#e8a56b" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9">
+    <path d="M62,300 q-6,-8 0,-15 q6,-7 0,-14"/><path d="M238,300 q-6,-8 0,-15 q6,-7 0,-14"/>
+  </g>
+  <use href="#spark" x="58" y="248"/><use href="#spark" x="246" y="322" transform="scale(1)"/>
+  <use href="#seal" x="236" y="236"/>
+</svg>
+<figcaption><b>맨도롱 또똣</b>기분 좋게 따뜻하다 · 웃는 귤</figcaption>
+</figure>
+
+<!-- ④ 폭삭 속았수다 -->
+<figure>
+<svg class="k" viewBox="0 0 300 400" data-hole="146,106">
+  <use href="#bodyB" fill="url(#gFrost)" stroke="#d6cfc1" stroke-width="1.6" filter="url(#sh)"/>
+  <g clip-path="url(#clipB)">
+    <rect x="0" y="300" width="300" height="100" fill="url(#gSea)"/>
+    <path d="M10,312 h30 M70,316 h22 M120,310 h18" stroke="#e6f6ff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+    <!-- 성산일출봉 -->
+    <path d="M166,316 C170,296 184,286 198,284 C204,276 226,274 236,282 C252,284 266,296 272,312 L274,318 L166,318Z" fill="#6aa86a" class="thin"/>
+    <path d="M200,286 C210,282 226,281 236,284" fill="none" stroke="#a9d79a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M186,300 l4,14 M206,292 l2,22 M226,290 l-1,24 M248,296 l-3,18" stroke="#4d874d" stroke-width="1.1" stroke-linecap="round"/>
+    <!-- 유채꽃밭 -->
+    <path d="M0,400 L0,340 C60,326 120,336 180,330 C230,325 270,332 300,328 L300,400Z" fill="#ffe36b"/>
+    <path d="M0,400 L0,362 C70,350 140,360 210,352 C250,348 280,352 300,350 L300,400Z" fill="#9fd06c" opacity=".55"/>
+    <g stroke="#4f9a3a" stroke-width="2" stroke-linecap="round" fill="none">
+      <path d="M24,350 v50 M52,342 v58 M84,352 v48 M112,340 v60 M146,350 v50 M178,338 v62 M206,348 v52 M238,340 v60 M268,350 v50"/>
+      <path d="M38,372 v28 M70,368 v32 M100,376 v24 M134,366 v34 M164,374 v26 M196,368 v32 M228,376 v24 M258,368 v32"/>
+    </g>
+    <g fill="#5fae48" class="thin" stroke-width=".9"><path d="M52,372 q-12,-2 -14,-10 q10,0 14,10z"/><path d="M146,378 q12,-2 14,-10 q-10,0 -14,10z"/><path d="M238,370 q-12,-2 -14,-10 q10,0 14,10z"/></g>
+    <use href="#rape" x="24" y="338"/><use href="#rape" x="52" y="330"/><use href="#rape" x="84" y="340"/><use href="#rape" x="112" y="328"/><use href="#rape" x="146" y="338"/><use href="#rape" x="178" y="326"/><use href="#rape" x="206" y="336"/><use href="#rape" x="238" y="328"/><use href="#rape" x="268" y="338"/>
+    <use href="#rape" x="38" y="362"/><use href="#rape" x="70" y="358"/><use href="#rape" x="100" y="366"/><use href="#rape" x="134" y="356"/><use href="#rape" x="164" y="364"/><use href="#rape" x="196" y="358"/><use href="#rape" x="228" y="366"/><use href="#rape" x="258" y="358"/>
+  </g>
+  <!-- 해 -->
+  <g transform="translate(226,140)">
+    <g stroke="#f2a900" stroke-width="2.6" stroke-linecap="round"><path d="M0,-22 v-6 M0,22 v6 M-22,0 h-6 M22,0 h6 M-16,-16 l-4,-4 M16,-16 l4,-4 M-16,16 l-4,4 M16,16 l4,4"/></g>
+    <circle r="15" fill="url(#gSun)" class="ol"/>
+  </g>
+  <use href="#cloud" x="74" y="132" opacity=".95"/>
+  <text class="cal" x="116" y="204" text-anchor="middle" font-size="96">폭삭</text>
+  <text class="cal" x="152" y="280" text-anchor="middle" font-size="64">속았수다</text>
+  <use href="#seal" x="226" y="202"/>
+</svg>
+<figcaption><b>폭삭 속았수다</b>정말 수고하셨습니다 · 유채꽃과 성산일출봉</figcaption>
+</figure>
+
+<!-- ⑤ 제주 바당 -->
+<figure>
+<svg class="k" viewBox="0 0 300 400" data-hole="150,104">
+  <use href="#bodyC" fill="url(#gFrost)" stroke="#d6cfc1" stroke-width="1.6" filter="url(#sh)"/>
+  <g clip-path="url(#clipC)">
+    <path d="M0,400 L0,330 C20,318 40,318 60,330 C80,342 100,342 120,330 C140,318 160,318 180,330 C200,342 220,342 240,330 C260,318 280,318 300,330 L300,400Z" fill="url(#gSea2)" class="thin"/>
+    <path d="M0,400 L0,350 C25,340 50,340 75,350 C100,360 125,360 150,350 C175,340 200,340 225,350 C250,360 275,360 300,350 L300,400Z" fill="url(#gSea)" class="thin"/>
+    <path d="M14,326 q8,-6 16,0 M74,336 q8,-6 16,0 M134,326 q8,-6 16,0 M194,336 q8,-6 16,0 M254,326 q8,-6 16,0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M40,372 h26 M120,380 h20 M200,370 h30" stroke="#cdeafd" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <text class="cal" x="104" y="176" text-anchor="middle" font-size="80">제주</text>
+  <text class="cal" x="190" y="236" text-anchor="middle" font-size="88">바당</text>
+  <!-- 남방큰돌고래 -->
+  <g transform="translate(70,248) rotate(-12 70 40)">
+    <path d="M6,52 C12,18 56,4 98,22 C112,28 122,18 134,6 C138,26 128,44 112,50 C88,70 36,80 6,52Z" fill="url(#gDol)" class="ol" stroke-width="2"/>
+    <path d="M14,58 C40,72 86,66 112,50 C88,56 46,60 14,58Z" fill="#e6f4ff" class="thin"/>
+    <path d="M54,15 Q64,-6 82,19Z" fill="#4f93cf" class="ol"/>
+    <path d="M50,58 Q46,78 64,78 Q60,67 64,59Z" fill="#4f93cf" class="ol"/>
+    <path d="M118,26 Q134,18 140,4 Q146,22 132,33Z" fill="#4f93cf" class="ol"/>
+    <path d="M30,24 C46,14 70,12 88,20" fill="none" stroke="#c4e3fb" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <circle cx="27" cy="38" r="4.8" fill="#1f2a36"/><circle cx="28.7" cy="36.4" r="1.6" fill="#fff"/>
+    <path d="M8,50 Q18,58 32,53" fill="none" class="thin" stroke-width="1.6"/>
+    <ellipse cx="38" cy="50" rx="5" ry="3.4" fill="#ff8fa0" opacity=".6"/>
+  </g>
+  <g fill="#bfe6fb" class="thin" stroke-width="1"><path d="M58,320 q-4,-8 0,-12 q4,4 0,12z"/><path d="M46,330 q-3,-6 0,-9 q3,3 0,9z"/><path d="M228,322 q-4,-8 0,-12 q4,4 0,12z"/></g>
+  <g fill="#fff" stroke="#8cc4ea" stroke-width="1"><circle cx="232" cy="276" r="3.4"/><circle cx="244" cy="262" r="2.4"/><circle cx="238" cy="250" r="1.6"/></g>
+  <use href="#seal" x="58" y="214"/>
+</svg>
+<figcaption><b>제주 바당</b>제주 바다 · 남방큰돌고래와 파도</figcaption>
+</figure>
+
+<!-- ⑥ 곱닥한 제주 (제주도 모양 키링) -->
+<figure>
+<svg class="k" viewBox="0 0 300 400" data-hole="64,210">
+  <use href="#bodyJ" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round" filter="url(#sh)"/>
+  <use href="#bodyJ" fill="url(#gIsle)" class="ol"/>
+  <g clip-path="url(#clipJ)"><use href="#bodyJ" fill="none" stroke="#f6e5b6" stroke-width="10"/></g>
+  <use href="#bodyJ" fill="none" class="ol"/>
+  <!-- 한라산 -->
+  <path d="M102,222 C120,204 134,180 150,172 C166,180 182,204 198,222 Q150,230 102,222Z" fill="url(#gMt)" class="ol"/>
+  <path d="M138,182 C144,175 156,175 162,182 C158,190 142,190 138,182Z" fill="#fff" class="thin"/>
+  <ellipse cx="150" cy="178" rx="5" ry="1.6" fill="#8fd0f0" stroke="#2b2b2b" stroke-width=".8"/>
+  <path d="M124,208 q8,-6 14,2 M160,212 q8,-6 14,2" fill="none" stroke="#2f6e2a" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- 성산일출봉 -->
+  <path d="M262,204 C264,194 272,190 280,191 C286,192 290,198 290,204Z" fill="#6aa86a" class="thin"/>
+  <!-- 오름 -->
+  <path d="M42,240 q10,-12 20,0Z M226,262 q9,-11 18,0Z" fill="#a8d88a" class="thin"/>
+  <use href="#cam" transform="translate(100,196) scale(.6)"/>
+  <use href="#tang" transform="translate(226,214) scale(.85)"/>
+  <text class="cal" x="104" y="272" text-anchor="middle" font-size="48">곱닥한</text>
+  <text class="cal" x="198" y="284" text-anchor="middle" font-size="60">제주</text>
+</svg>
+<figcaption><b>곱닥한 제주</b>고운(예쁜) 제주 · 제주도 모양 키링, 한라산</figcaption>
+</figure>
+
+<!-- ⑦ 하영 고맙수다 (하트 키링) -->
+<figure>
+<svg class="k" viewBox="0 0 300 400" data-hole="96,146">
+  <use href="#bodyH" fill="url(#gHeart)" stroke="#e6cfd4" stroke-width="1.6" filter="url(#sh)"/>
+  <!-- 동백 가지 -->
+  <g transform="translate(218,150)">
+    <path d="M-30,18 C-14,10 -4,4 8,-8" fill="none" stroke="#6b4a20" stroke-width="2.6" stroke-linecap="round"/>
+    <use href="#camleaf" transform="translate(-22,14) rotate(-150) scale(.75)"/>
+    <use href="#camleaf" transform="translate(-6,4) rotate(-60) scale(.7)"/>
+    <use href="#cam" transform="scale(.75)"/>
+  </g>
+  <use href="#spark" x="176" y="134"/><use href="#spark" x="62" y="232" transform="scale(1)"/>
+  <text class="cal" x="146" y="244" text-anchor="middle" font-size="92">하영</text>
+  <text class="cal" x="152" y="316" text-anchor="middle" font-size="58">고맙수다</text>
+  <g transform="translate(150,354)"><use href="#tang" transform="scale(1.05)"/></g>
+  <path d="M112,350 c-4,-6 -12,-2 -8,4 l8,7 l8,-7 c4,-6 -4,-10 -8,-4z" fill="#f7829c" class="thin"/>
+  <path d="M190,348 c-3,-5 -10,-2 -7,3 l7,6 l7,-6 c3,-5 -4,-8 -7,-3z" fill="#f7a3b5" class="thin"/>
+  <use href="#seal" x="226" y="264"/>
+</svg>
+<figcaption><b>하영 고맙수다</b>많이 고맙습니다 · 하트 키링, 동백 가지</figcaption>
+</figure>
+
+</main>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+// 1) 캘리 글씨: 글자마다 크기·기울기·높이를 조금씩 다르게
+document.querySelectorAll('text.cal').forEach((t, i) => {
+  const r = rng(4021 + i * 977), base = +t.getAttribute('font-size');
+  const chars = [...t.textContent]; t.textContent = '';
+  let prev = 0;
+  chars.forEach(c => {
+    const s = document.createElementNS(NS, 'tspan'); s.textContent = c;
+    if (c !== ' ') {
+      const off = (r() * 2 - 1) * base * 0.045;
+      s.setAttribute('dy', (off - prev).toFixed(1)); prev = off;
+      s.setAttribute('rotate', ((r() * 2 - 1) * 5).toFixed(1));
+      s.setAttribute('font-size', (base * (0.9 + r() * 0.2)).toFixed(1));
+    }
+    t.append(s);
+  });
+});
+
+// 2) 볼체인 + 구멍
+document.querySelectorAll('svg.k').forEach(svg => {
+  const [hx, hy] = svg.dataset.hole.split(',').map(Number);
+  const hole = document.createElementNS(NS, 'g');
+  hole.innerHTML = `<circle cx="${hx}" cy="${hy}" r="8" fill="#efe8dc" stroke="#cfc6b6" stroke-width="1.4"/>
+                    <circle cx="${hx}" cy="${hy+1}" r="6.5" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`;
+  svg.append(hole);
+  const top = hy - 92;
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', `M${hx},${hy} C${hx-46},${hy-28} ${hx-36},${top} ${hx},${top} C${hx+36},${top} ${hx+46},${hy-28} ${hx},${hy}`);
+  p.setAttribute('fill', 'none'); svg.append(p);
+  const L = p.getTotalLength(), g = document.createElementNS(NS, 'g');
+  for (let s = 0; s <= L; s += 6.2) {
+    const pt = p.getPointAtLength(s), c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', pt.x.toFixed(1)); c.setAttribute('cy', pt.y.toFixed(1)); c.setAttribute('r', '2.7');
+    c.setAttribute('fill', 'url(#gBead)'); c.setAttribute('stroke', '#7b818a'); c.setAttribute('stroke-width', '.5');
+    g.append(c);
+  }
+  p.remove();
+  const k = document.createElementNS(NS, 'rect');
+  Object.entries({x: hx - 3.6, y: top - 8, width: 7.2, height: 15, rx: 3.2, fill: 'url(#gMetal)', stroke: '#6f767f', 'stroke-width': .7})
+    .forEach(([a, v]) => k.setAttribute(a, v));
+  g.append(k); svg.append(g);
+});
+</script>
+</body>
+</html>
