@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>파티 초대 설문 리포트</title>
+<title>점심 메뉴 선호도 설문 리포트</title>
 <style>
   :root {
     color-scheme: light;
@@ -24,15 +24,15 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--ink);
          font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; line-height: 1.6; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 20px 56px; }
   h1 { font-size: 26px; margin: 0 0 4px; }
   .sub { color: var(--ink-2); margin: 0 0 24px; font-size: 14px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
   .stat, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
   .stat { padding: 14px 16px; }
-  .stat b { display: block; font-size: 28px; line-height: 1.2; }
+  .stat b { display: block; font-size: 26px; line-height: 1.25; }
   .stat span { color: var(--ink-2); font-size: 13px; }
-  .notice { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--s2);
+  .notice { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--s1);
             border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 20px; }
   .card { padding: 20px; margin-bottom: 16px; }
   .card h2 { font-size: 17px; margin: 0 0 2px; }
@@ -40,7 +40,7 @@
   .card svg { width: 100%; height: auto; display: block; }
   .analysis { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--grid); font-size: 14.5px; }
   .analysis p { margin: 0 0 4px; }
-  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; justify-content: center; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   svg text { fill: var(--ink-2); font-family: inherit; font-size: 12px; }
   svg .val, svg .lbl { fill: var(--ink); }
@@ -51,199 +51,146 @@
   details { margin-top: 8px; font-size: 14px; }
   summary { cursor: pointer; color: var(--ink-2); }
   table { border-collapse: collapse; width: 100%; margin-top: 8px; background: var(--surface); }
-  th, td { border: 1px solid var(--grid); padding: 6px 10px; text-align: left; font-variant-numeric: tabular-nums; }
+  th, td { border: 1px solid var(--grid); padding: 5px 10px; text-align: left; font-variant-numeric: tabular-nums; }
   th { color: var(--ink-2); font-weight: 600; }
-  .insights h2 { font-size: 20px; margin: 28px 0 4px; }
-  .insights .lead { color: var(--ink-2); font-size: 14px; margin: 0 0 12px; }
-  .insight { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-             padding: 16px 18px; margin-bottom: 12px; }
-  .insight h3 { font-size: 16px; margin: 0 0 8px; display: flex; gap: 10px; align-items: baseline; }
-  .insight h3 .no { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--s1);
-                    color: #fff; font-size: 13px; text-align: center; line-height: 24px; }
-  .insight dl { margin: 0; font-size: 14.5px; }
-  .insight dt { color: var(--ink-2); font-size: 12px; font-weight: 600; margin-top: 8px; }
-  .insight dd { margin: 0; }
-  @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
 <main>
-  <h1>파티 초대 설문 리포트</h1>
-  <p class="sub">자료: docs/설문결과.xlsx · 응답일 2026-12-16</p>
+  <h1>점심 메뉴 선호도 설문 리포트</h1>
+  <p class="sub">자료: docs/설문결과.xlsx · 응답 기간 2026-12-01 ~ 12-07</p>
 
-  <div class="stats">
-    <div class="stat"><b>1건</b><span>총 응답</span></div>
-    <div class="stat"><b>100%</b><span>참석 응답 비율</span></div>
-    <div class="stat"><b>4명</b><span>참석 예정 인원 합계</span></div>
-  </div>
+  <div class="stats" id="stats"></div>
+  <div class="notice">모든 문항이 선택형이라 주관식 답변은 없습니다. 비율은 응답 62건 기준이고,
+    표본이 적은 구간(예: 도시락 3명, 편의점 4명)은 참고로만 봐 주세요.</div>
 
-  <div class="notice">응답이 <b>1건</b>뿐이라 아래 결과는 전체 경향이 아니라 그 한 명의 답변입니다.
-    이름과 이메일은 개인정보라 리포트에 넣지 않았습니다.</div>
-
-  <!-- 1. 참석 여부: 비율 -> 도넛 -->
-  <section class="card">
-    <h2>1. 참석할 수 있으신가요?</h2>
-    <p class="type">객관식 · 원형(도넛) 그래프</p>
-    <svg viewBox="0 0 560 190" role="img" aria-label="참석 1건 100%, 불참 0건">
-      <g transform="translate(280 90)">
-        <circle r="62" fill="none" class="m1-stroke" stroke="var(--s1)" stroke-width="26">
-          <title>참석합니다: 1건 (100%)</title>
-        </circle>
-        <text class="big" text-anchor="middle" y="4">100%</text>
-        <text text-anchor="middle" y="24">참석 1 / 1</text>
-      </g>
-    </svg>
-    <div class="legend" style="justify-content:center">
-      <span><i style="background:var(--s1)"></i>참석합니다 1건 (100%)</span>
-      <span><i style="background:var(--s2)"></i>참석하지 못합니다 0건 (0%)</span>
-    </div>
-    <div class="analysis">
-      <p>응답 1건이 모두 "참석합니다"여서 참석률은 100%입니다.</p>
-      <p>불참 응답은 아직 없지만, 응답자가 1명뿐이라 실제 참석률로 보기는 어렵습니다.</p>
-    </div>
-  </section>
-
-  <!-- 2. 참석 인원: 분포 -> 세로 막대 -->
-  <section class="card">
-    <h2>2. 몇 명이 참석할 예정인가요?</h2>
-    <p class="type">숫자 응답 · 세로 막대 그래프 (인원별 응답 수)</p>
-    <svg viewBox="0 0 560 226" role="img" aria-label="4명 참석 예정이라고 답한 응답 1건">
-      <line class="grid" x1="60" x2="540" y1="20" y2="20"/>
-      <line class="grid" x1="60" x2="540" y1="95" y2="95"/>
-      <line class="base" x1="60" x2="540" y1="170" y2="170"/>
-      <text x="52" y="174" text-anchor="end">0</text>
-      <text x="52" y="99" text-anchor="end">1</text>
-      <text x="52" y="24" text-anchor="end">2</text>
-      <text x="14" y="12">응답 수(건)</text>
-      <g>
-        <path class="m1" d="M376 170 V99 Q376 95 380 95 H412 Q416 95 416 99 V170 Z">
-          <title>4명: 1건</title>
-        </path>
-        <text class="val" x="396" y="88" text-anchor="middle">1건</text>
-      </g>
-      <text x="108" y="192" text-anchor="middle">1명</text>
-      <text x="204" y="192" text-anchor="middle">2명</text>
-      <text x="300" y="192" text-anchor="middle">3명</text>
-      <text x="396" y="192" text-anchor="middle" class="lbl">4명</text>
-      <text x="492" y="192" text-anchor="middle">5명 이상</text>
-      <text x="300" y="216" text-anchor="middle">참석 예정 인원</text>
-    </svg>
-    <div class="analysis">
-      <p>참석 예정 인원은 4명으로, 합계도 4명이고 평균은 4.0명입니다.</p>
-      <p>1~3명, 5명 이상으로 답한 응답은 아직 없습니다. 응답이 더 모이면 분포가 달라질 수 있습니다.</p>
-    </div>
-  </section>
-
-  <!-- 3. 가져올 음식: 주관식 묶음 -> 가로 막대 -->
-  <section class="card">
-    <h2>3. 무엇을 가져오시나요?</h2>
-    <p class="type">주관식 · 비슷한 답끼리 묶어 많이 나온 순서 · 가로 막대 그래프</p>
-    <svg viewBox="0 0 560 170" role="img" aria-label="메인 1건, 샐러드 1건, 디저트 1건">
-      <line class="grid" x1="100" x2="100" y1="8" y2="136"/>
-      <line class="grid" x1="320" x2="320" y1="8" y2="136"/>
-      <line class="grid" x1="540" x2="540" y1="8" y2="136"/>
-      <line class="base" x1="100" x2="540" y1="136" y2="136" style="display:none"/>
-      <text x="100" y="152" text-anchor="middle">0</text>
-      <text x="320" y="152" text-anchor="middle">1</text>
-      <text x="540" y="152" text-anchor="middle">2건</text>
-
-      <text class="lbl" x="92" y="31" text-anchor="end">메인</text>
-      <path class="m1" d="M100 16 H316 Q320 16 320 20 V34 Q320 38 316 38 H100 Z"><title>메인: 1건</title></path>
-      <text class="val" x="328" y="31">1건</text>
-
-      <text class="lbl" x="92" y="75" text-anchor="end">샐러드</text>
-      <path class="m1" d="M100 60 H316 Q320 60 320 64 V78 Q320 82 316 82 H100 Z"><title>샐러드: 1건</title></path>
-      <text class="val" x="328" y="75">1건</text>
-
-      <text class="lbl" x="92" y="119" text-anchor="end">디저트</text>
-      <path class="m1" d="M100 104 H316 Q320 104 320 108 V122 Q320 126 316 126 H100 Z"><title>디저트: 1건</title></path>
-      <text class="val" x="328" y="119">1건</text>
-    </svg>
-    <div class="analysis">
-      <p>한 응답에서 메인, 샐러드, 디저트 세 가지가 나와 각각 1건씩, 같은 비중입니다.</p>
-      <p>음료나 과일 같은 다른 종류는 아직 응답에 없습니다.</p>
-    </div>
-  </section>
-
-  <!-- 4. 알레르기: 주관식 묶음 -> 가로 막대 -->
-  <section class="card">
-    <h2>4. 알레르기 또는 식단 제한 사항이 있나요?</h2>
-    <p class="type">주관식 · 비슷한 답끼리 묶어 많이 나온 순서 · 가로 막대 그래프</p>
-    <svg viewBox="0 0 560 98" role="img" aria-label="없음 1건">
-      <line class="grid" x1="100" x2="100" y1="6" y2="50"/>
-      <line class="grid" x1="320" x2="320" y1="6" y2="50"/>
-      <line class="grid" x1="540" x2="540" y1="6" y2="50"/>
-      <text x="100" y="68" text-anchor="middle">0</text>
-      <text x="320" y="68" text-anchor="middle">1</text>
-      <text x="540" y="68" text-anchor="middle">2건</text>
-      <text class="lbl" x="92" y="30" text-anchor="end">없음</text>
-      <path class="m1" d="M100 14 H316 Q320 14 320 18 V32 Q320 36 316 36 H100 Z"><title>없음: 1건</title></path>
-      <text class="val" x="328" y="30">1건 (100%)</text>
-    </svg>
-    <div class="analysis">
-      <p>알레르기나 식단 제한은 "없음"이 1건(100%)입니다.</p>
-      <p>지금 응답으로는 메뉴에서 따로 피해야 할 재료가 없습니다.</p>
-    </div>
-  </section>
-
-  <section class="insights">
-    <h2>인사이트 5가지</h2>
-    <p class="lead">응답 1건을 바탕으로 한 초기 관찰입니다. 응답이 늘면 같은 숫자를 다시 확인해야 합니다.
-      "앱"은 이 설문처럼 초대와 응답을 받는 앱을 기준으로 적었습니다.</p>
-
-    <article class="insight">
-      <h3><span class="no">1</span>첫 응답은 참석 쪽으로 쏠려 있다</h3>
-      <dl>
-        <dt>근거 숫자</dt><dd>참석 1건 / 전체 1건 = 100%, 불참 0건</dd>
-        <dt>앱 반영</dt><dd>참석·불참 선택지를 같은 크기로 보여 주고, 응답 수가 적을 땐 "응답 n건 기준"이라고 함께 표시합니다.</dd>
-      </dl>
-    </article>
-
-    <article class="insight">
-      <h3><span class="no">2</span>응답 1건이 여러 명을 대표한다</h3>
-      <dl>
-        <dt>근거 숫자</dt><dd>응답 1건 = 참석 예정 4명 (응답 수 1 대 인원 합계 4)</dd>
-        <dt>앱 반영</dt><dd>대시보드에 "응답 수"와 "총 참석 인원"을 따로 집계해 나란히 보여 줍니다.</dd>
-      </dl>
-    </article>
-
-    <article class="insight">
-      <h3><span class="no">3</span>음식은 직접 쓰게 하면 한 칸에 여러 개가 들어온다</h3>
-      <dl>
-        <dt>근거 숫자</dt><dd>주관식 1건에 3가지(메인, 샐러드, 디저트)가 쉼표로 함께 입력됨</dd>
-        <dt>앱 반영</dt><dd>음식 항목을 체크박스(메인·샐러드·디저트·음료·기타)로 받아 자동으로 집계합니다.</dd>
-      </dl>
-    </article>
-
-    <article class="insight">
-      <h3><span class="no">4</span>아직 아무도 가져오지 않는 항목이 있다</h3>
-      <dl>
-        <dt>근거 숫자</dt><dd>메인 1건, 샐러드 1건, 디저트 1건, 음료 0건 (음료 응답 없음)</dd>
-        <dt>앱 반영</dt><dd>응답 화면에 "아직 아무도 안 가져오는 항목: 음료"를 띄워 겹치지 않게 유도합니다.</dd>
-      </dl>
-    </article>
-
-    <article class="insight">
-      <h3><span class="no">5</span>이메일 입력은 오타가 나기 쉽다</h3>
-      <dl>
-        <dt>근거 숫자</dt><dd>이메일 1건 중 1건이 도메인 끝이 ".cim"으로 끝나 오타로 보임 (오류 의심 100%)</dd>
-        <dt>앱 반영</dt><dd>이메일 형식을 입력 즉시 검사하고, "naver.com으로 바꿀까요?" 같은 수정 제안을 보여 줍니다.</dd>
-      </dl>
-    </article>
-  </section>
+  <div id="charts"></div>
 
   <details>
     <summary>데이터 표로 보기</summary>
-    <table>
-      <tr><th>문항</th><th>답변</th><th>응답 수</th></tr>
-      <tr><td>참석 여부</td><td>참석합니다</td><td>1</td></tr>
-      <tr><td>참석 인원</td><td>4명</td><td>1</td></tr>
-      <tr><td>가져올 음식</td><td>메인</td><td>1</td></tr>
-      <tr><td>가져올 음식</td><td>샐러드</td><td>1</td></tr>
-      <tr><td>가져올 음식</td><td>디저트</td><td>1</td></tr>
-      <tr><td>알레르기·식단 제한</td><td>없음</td><td>1</td></tr>
-    </table>
+    <div id="tables"></div>
   </details>
 </main>
+
+<script>
+const N = 62;
+
+// 문항별 집계 (docs/설문결과.xlsx에서 센 값, 합계는 모두 62)
+const Q = [
+  { id: 'age', title: '1. 연령대', type: '세로 막대 그래프 (순서가 있는 구간)', kind: 'vbar', unit: '명',
+    items: [['10대',6],['20대',18],['30대',21],['40대',11],['50대 이상',6]],
+    note: ['30대가 21명(33.9%)으로 가장 많고, 20대 18명(29.0%)까지 합치면 39명(62.9%)입니다.',
+           '10대와 50대 이상은 각 6명(9.7%)이라 이 두 연령대의 결과는 참고용으로 봐야 합니다.'] },
+  { id: 'sex', title: '2. 성별', type: '원형(도넛) 그래프', kind: 'donut', unit: '명',
+    items: [['남성',40],['여성',22]],
+    note: ['남성 40명(64.5%), 여성 22명(35.5%)으로 남성이 약 1.8배 많습니다.',
+           '응답이 남성 쪽에 치우쳐 있어, 전체 결과에는 남성의 취향이 더 크게 반영됩니다.'] },
+  { id: 'place', title: '3. 점심 식사 장소', type: '가로 막대 그래프 (많은 순)', kind: 'hbar', unit: '명',
+    items: [['근처 식당',25],['구내식당',18],['배달',12],['편의점',4],['도시락',3]],
+    note: ['근처 식당 25명(40.3%)과 구내식당 18명(29.0%)이 합쳐 43명(69.4%)으로 중심입니다.',
+           '배달은 12명(19.4%)이고, 편의점과 도시락은 합쳐 7명(11.3%)에 그칩니다.'] },
+  { id: 'menu', title: '4. 선호하는 점심 메뉴', type: '가로 막대 그래프 (많은 순)', kind: 'hbar', unit: '명',
+    items: [['한식',23],['분식',13],['일식',10],['양식',7],['중식',5],['샐러드/건강식',4]],
+    note: ['한식이 23명(37.1%)으로 가장 많고, 분식 13명(21.0%), 일식 10명(16.1%)이 뒤를 잇습니다.',
+           '상위 3개가 46명(74.2%)을 차지하고, 샐러드/건강식은 4명(6.5%)으로 가장 적습니다.'] },
+  { id: 'budget', title: '5. 점심 평균 예산', type: '세로 막대 그래프 (순서가 있는 구간)', kind: 'vbar', unit: '명',
+    items: [['7,000원 미만',13],['7,000~9,999원',21],['10,000~12,999원',19],['13,000원 이상',9]],
+    note: ['7,000~9,999원이 21명(33.9%), 10,000~12,999원이 19명(30.6%)으로 1만 원 안팎이 64.5%입니다.',
+           '1만 원 미만은 34명(54.8%)이고, 13,000원 이상을 쓰는 사람은 9명(14.5%)입니다.'] },
+  { id: 'freq', title: '6. 주당 외식 횟수', type: '세로 막대 그래프 (순서가 있는 구간)', kind: 'vbar', unit: '명',
+    items: [['0~1회',3],['2~3회',26],['4~5회',21],['매일',12]],
+    note: ['주 2~3회가 26명(41.9%)으로 가장 많고, 4~5회가 21명(33.9%)입니다.',
+           '주 4회 이상 외식하는 사람이 33명(53.2%)으로 절반이 넘고, 0~1회는 3명(4.8%)뿐입니다.'] },
+  { id: 'factor', title: '7. 점심 선택 시 가장 중요한 요소', type: '가로 막대 그래프 (많은 순)', kind: 'hbar', unit: '명',
+    items: [['맛',23],['가격',17],['건강',12],['거리/접근성',6],['양',4]],
+    note: ['맛 23명(37.1%)과 가격 17명(27.4%)이 합쳐 40명(64.5%)으로 가장 큰 기준입니다.',
+           '건강은 12명(19.4%)으로 세 번째이고, 거리/접근성과 양은 합쳐 10명(16.1%)입니다.'] },
+  { id: 'sat', title: '8. 구내식당/식당 만족도 (1~5점)', type: '세로 막대 그래프 (점수별 응답 수)', kind: 'vbar', unit: '명',
+    items: [['1점',2],['2점',8],['3점',15],['4점',17],['5점',20]],
+    note: ['평균 만족도는 3.73점이고, 4~5점이 37명(59.7%)으로 가장 많습니다.',
+           '1~2점은 10명(16.1%), 보통인 3점은 15명(24.2%)입니다.'] },
+  { id: 'satplace', title: '9. 식사 장소별 평균 만족도', type: '가로 막대 그래프 (평균 점수 순, 괄호는 응답 수)', kind: 'hbar-mean', unit: '점',
+    items: [['도시락 (3명)',4.33],['배달 (12명)',4.17],['편의점 (4명)',4.00],['구내식당 (18명)',3.72],['근처 식당 (25명)',3.40]],
+    note: ['가장 많이 가는 근처 식당(25명)이 평균 3.40점으로 가장 낮고, 배달(12명)은 4.17점입니다.',
+           '도시락(3명)과 편의점(4명)은 응답이 적어 점수가 높아도 참고용으로만 봐야 합니다.'] }
+];
+
+const fmtPct = v => (v / N * 100).toFixed(1) + '%';
+const NS = 'http://www.w3.org/2000/svg';
+const niceMax = m => Math.max(5, Math.ceil(m / 5) * 5);
+
+function ticksFor(max) { const step = max / 5; return Array.from({length: 6}, (_, i) => +(i * step).toFixed(2)); }
+
+function hbar(q, mean) {
+  const items = q.items, max = mean ? 5 : niceMax(Math.max(...items.map(i => i[1])));
+  const x0 = 130, x1 = 450, rowH = 40, top = 8, h = top + items.length * rowH + 28;
+  const sx = v => x0 + (x1 - x0) * v / max;
+  let s = `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${q.title}">`;
+  ticksFor(max).forEach(t => {
+    s += `<line class="grid" x1="${sx(t)}" x2="${sx(t)}" y1="${top}" y2="${h - 28}"/>`;
+    s += `<text x="${sx(t)}" y="${h - 10}" text-anchor="middle">${t}</text>`;
+  });
+  items.forEach(([label, v], i) => {
+    const y = top + i * rowH + 7, bh = 24, w = sx(v) - x0, r = Math.min(4, w / 2);
+    const tip = mean ? `${label}: 평균 ${v.toFixed(2)}점` : `${label}: ${v}명 (${fmtPct(v)})`;
+    s += `<text class="lbl" x="${x0 - 8}" y="${y + 16}" text-anchor="end">${label}</text>`;
+    s += `<path class="m1" d="M${x0} ${y} H${x0 + w - r} Q${x0 + w} ${y} ${x0 + w} ${y + r} V${y + bh - r} Q${x0 + w} ${y + bh} ${x0 + w - r} ${y + bh} H${x0} Z"><title>${tip}</title></path>`;
+    s += `<text class="val" x="${x0 + w + 8}" y="${y + 16}">${mean ? v.toFixed(2) + '점' : v + '명 · ' + fmtPct(v)}</text>`;
+  });
+  return s + '</svg>';
+}
+
+function vbar(q) {
+  const items = q.items, n = items.length, max = niceMax(Math.max(...items.map(i => i[1])));
+  const x0 = 52, x1 = 548, yb = 190, yt = 36, slot = (x1 - x0) / n, bw = Math.min(58, slot * 0.58);
+  const sy = v => yb - (yb - yt) * v / max;
+  let s = `<svg viewBox="0 0 560 244" role="img" aria-label="${q.title}">`;
+  ticksFor(max).forEach(t => {
+    s += `<line class="${t === 0 ? 'base' : 'grid'}" x1="${x0}" x2="${x1}" y1="${sy(t)}" y2="${sy(t)}"/>`;
+    s += `<text x="${x0 - 8}" y="${sy(t) + 4}" text-anchor="end">${t}</text>`;
+  });
+  s += `<text x="8" y="14">응답 수(명)</text>`;
+  items.forEach(([label, v], i) => {
+    const cx = x0 + slot * i + slot / 2, x = cx - bw / 2, y = sy(v), r = 4;
+    s += `<path class="m1" d="M${x} ${yb} V${y + r} Q${x} ${y} ${x + r} ${y} H${x + bw - r} Q${x + bw} ${y} ${x + bw} ${y + r} V${yb} Z"><title>${label}: ${v}명 (${fmtPct(v)})</title></path>`;
+    s += `<text class="val" x="${cx}" y="${y - 18}" text-anchor="middle">${v}명</text>`;
+    s += `<text x="${cx}" y="${y - 5}" text-anchor="middle">${fmtPct(v)}</text>`;
+    s += `<text class="lbl" x="${cx}" y="${yb + 18}" text-anchor="middle">${label}</text>`;
+  });
+  return s + '</svg>';
+}
+
+function donut(q) {
+  const r = 62, C = 2 * Math.PI * r, colors = ['var(--s1)', 'var(--s2)'], gap = 3;
+  let off = 0, segs = '';
+  q.items.forEach(([label, v], i) => {
+    const len = C * v / N;
+    segs += `<circle r="${r}" fill="none" stroke="${colors[i]}" stroke-width="26" stroke-dasharray="${len - gap} ${C - len + gap}" stroke-dashoffset="${-off}" transform="rotate(-90)"><title>${label}: ${v}명 (${fmtPct(v)})</title></circle>`;
+    off += len;
+  });
+  const svg = `<svg viewBox="0 0 560 190" role="img" aria-label="${q.title}"><g transform="translate(280 95)">${segs}
+    <text class="big" text-anchor="middle" y="4">${N}명</text><text text-anchor="middle" y="24">전체 응답</text></g></svg>`;
+  const legend = '<div class="legend">' + q.items.map(([l, v], i) =>
+    `<span><i style="background:${colors[i]}"></i>${l} ${v}명 (${fmtPct(v)})</span>`).join('') + '</div>';
+  return svg + legend;
+}
+
+const charts = document.getElementById('charts'), tables = document.getElementById('tables');
+Q.forEach(q => {
+  const body = q.kind === 'hbar' ? hbar(q, false) : q.kind === 'hbar-mean' ? hbar(q, true) : q.kind === 'vbar' ? vbar(q) : donut(q);
+  charts.insertAdjacentHTML('beforeend', `<section class="card"><h2>${q.title}</h2><p class="type">${q.type}</p>${body}
+    <div class="analysis">${q.note.map(t => `<p>${t}</p>`).join('')}</div></section>`);
+  const mean = q.kind === 'hbar-mean';
+  tables.insertAdjacentHTML('beforeend', `<table><tr><th>${q.title}</th><th>${mean ? '평균 점수' : '응답 수'}</th>${mean ? '' : '<th>비율</th>'}</tr>` +
+    q.items.map(([l, v]) => `<tr><td>${l}</td><td>${mean ? v.toFixed(2) : v}</td>${mean ? '' : `<td>${fmtPct(v)}</td>`}</tr>`).join('') + '</table>');
+});
+
+const sat = Q.find(q => q.id === 'sat').items.reduce((a, [l, v], i) => a + (i + 1) * v, 0) / N;
+document.getElementById('stats').innerHTML = [
+  [N + '명', '총 응답'], [sat.toFixed(2) + '점', '평균 만족도 (5점 만점)'],
+  ['한식 ' + fmtPct(23), '가장 많이 고른 메뉴'], ['근처 식당 ' + fmtPct(25), '가장 많이 가는 장소']
+].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+</script>
 </body>
 </html>
