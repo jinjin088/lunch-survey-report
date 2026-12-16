@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>믿고한끼 콘셉트 보드</title>
+<style>
+  :root {
+    --sea: #1a64c2;      /* 제주 바다 파랑: 기본색 */
+    --sea-soft: #e4eefb;
+    --citrus: #c94a12;   /* 감귤 주황: 정하는 버튼 */
+    --citrus-soft: #fdeee6;
+    --ink: #14263f;      /* 먹 남색: 글자 */
+    --ink-2: #5a6679;
+    --fog: #f4f7fb;      /* 안개 바탕 */
+    --line: #dbe3ee;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fog); color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; color-scheme: light; }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 40px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  header h1 { font-size: 30px; margin: 0; letter-spacing: -0.5px; }
+  header p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+  section h2 { font-size: 13px; margin: 0 0 12px; color: var(--ink-2); font-weight: 700; letter-spacing: .3px; }
+
+  /* 색 */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .swatches { grid-template-columns: repeat(2, 1fr); } }
+  .sw { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .sw i { display: block; height: 64px; }
+  .sw div { padding: 8px 10px 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .sw b { display: block; color: var(--ink); font-size: 14px; }
+  .sw code { font-size: 12px; }
+
+  /* 버튼 */
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .label { font-size: 12px; color: var(--ink-2); width: 100%; margin: 2px 0 -4px; }
+  button { font: inherit; cursor: pointer; }
+  .btn { border: 0; border-radius: 12px; padding: 12px 20px; font-size: 16px; font-weight: 700; }
+  .btn.primary { background: var(--citrus); color: #fff; }
+  .btn.secondary { background: var(--sea); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--sea); border: 2px solid var(--sea); }
+  .btn.text { background: none; color: var(--ink-2); font-weight: 600; text-decoration: underline; padding: 12px 8px; }
+  .chip { border: 2px solid var(--line); background: var(--white); color: var(--ink); border-radius: 999px; padding: 8px 16px; font-size: 14.5px; font-weight: 700; }
+  .chip.on { background: var(--sea); border-color: var(--sea); color: #fff; }
+  .stars { display: flex; gap: 6px; font-size: 30px; line-height: 1; color: #c3ccd9; }
+  .stars .on { color: var(--citrus); }
+
+  /* 귤이 말풍선 */
+  .talks { display: grid; gap: 12px; }
+  .talk { display: flex; gap: 10px; align-items: flex-start; }
+  .talk small { display: block; color: var(--ink-2); font-size: 11.5px; margin-bottom: 3px; }
+  .avatar { flex: none; width: 40px; height: 40px; }
+  .bubble { background: var(--citrus-soft); border-radius: 4px 16px 16px 16px; padding: 10px 14px; font-size: 15px; line-height: 1.5; }
+  .bubble b { color: var(--sea); font-size: 17px; }
+  .rule { font-size: 12.5px; color: var(--ink-2); margin: 10px 0 0; line-height: 1.6; }
+
+  /* 폰 화면 */
+  .phone { width: 100%; max-width: 380px; background: var(--fog); border: 10px solid var(--ink); border-radius: 36px; padding: 14px 14px 18px; margin: 0 auto; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .bar strong { font-size: 18px; }
+  .bar span { font-size: 11.5px; color: var(--ink-2); }
+  .banner { background: var(--citrus-soft); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .banner button { background: var(--citrus); color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 12.5px; }
+  .chips { display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; }
+  .rest { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 1fr 64px; gap: 10px; margin-bottom: 10px; }
+  .rest h3 { margin: 0 0 4px; font-size: 16px; }
+  .rest .rate { display: flex; align-items: baseline; gap: 8px; }
+  .rest .rate b { font-size: 30px; color: var(--sea); line-height: 1; }
+  .rest .rate span, .rest .meta { font-size: 12.5px; color: var(--ink-2); }
+  .rest .meta { margin-top: 4px; }
+  .rest .price { font-weight: 700; color: var(--ink); }
+  .photo { border-radius: 10px; background: linear-gradient(135deg, #8fc0f5, #1a64c2); display: grid; place-items: center; color: #fff; font-size: 11px; }
+  .rest .go { grid-column: 1 / -1; width: 100%; padding: 10px; font-size: 15px; }
+  .ex { font-size: 11.5px; color: var(--ink-2); text-align: center; margin-top: 6px; }
+  footer { color: var(--ink-2); font-size: 12.5px; margin-top: 6px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>믿고한끼</h1>
+    <p>후기를 먼저 보고 고르는, 실패 없는 제주 한 끼 친구. &nbsp;·&nbsp; 깔끔한 카드형 · 믿음직한 · 가벼운 · 친근한</p>
+  </header>
+
+  <div class="grid">
+    <div>
+      <section>
+        <h2>색 4개</h2>
+        <div class="swatches">
+          <div class="sw"><i style="background:var(--sea)"></i><div><b>바다 파랑</b><code>#1a64c2</code><br>기본색 · 평점 숫자 · 선택된 칩</div></div>
+          <div class="sw"><i style="background:var(--citrus)"></i><div><b>감귤 주황</b><code>#c94a12</code><br>“여기로 정하기”처럼 결정 버튼에만</div></div>
+          <div class="sw"><i style="background:var(--ink)"></i><div><b>먹 남색</b><code>#14263f</code><br>글자 · 제목</div></div>
+          <div class="sw"><i style="background:var(--fog)"></i><div><b>안개 바탕</b><code>#f4f7fb</code><br>화면 바탕 · 카드는 흰색</div></div>
+        </div>
+        <p class="rule">주황은 화면마다 하나만 씁니다. 그래야 “여기서 누르면 된다”가 한눈에 보입니다. 버튼 글자는 흰색입니다.</p>
+      </section>
+
+      <section>
+        <h2>버튼 예시</h2>
+        <div class="row">
+          <span class="label">결정 버튼 (주황) · 기본 버튼 (파랑) · 보조 · 텍스트</span>
+          <button class="btn primary">여기로 정하기</button>
+          <button class="btn secondary">지도 앱 열기</button>
+          <button class="btn ghost">주소 복사</button>
+          <button class="btn text">나중에</button>
+        </div>
+        <div class="row">
+          <span class="label">가격 칩 (꺼짐 / 켜짐)</span>
+          <button class="chip">1만 원 미만</button>
+          <button class="chip on">1만 원 미만 ✓</button>
+        </div>
+        <div class="row">
+          <span class="label">별점 남기기 (한 번 눌러 선택)</span>
+          <div class="stars" aria-label="별 4개 선택"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>안내 문구 예시 · 귤이 (짧은 반말, 숫자는 정확하게)</h2>
+        <div class="talks" id="talks"></div>
+        <p class="rule">한 문장 15자 안팎, 이모지는 없거나 한 문장에 하나까지. 말풍선은 숫자보다 작고 옅게 둡니다.</p>
+      </section>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="bar"><strong>믿고한끼</strong><span>제주 · 지금 11:40</span></div>
+        <div class="banner"><span>어제 다녀왔어? 별점 하나만 남겨 줘.</span><button>별점 남기기</button></div>
+        <div class="chips"><button class="chip on">1만 원 미만 ✓</button><button class="chip">맛 평점순</button></div>
+
+        <div class="rest">
+          <div><h3>식당 A</h3>
+            <div class="rate"><b>4.6</b><span>후기 128</span></div>
+            <div class="meta"><span class="price">8,000원~</span> · 도보 6분</div></div>
+          <div class="photo">사진</div>
+          <button class="btn primary go">여기로 정하기</button>
+        </div>
+        <div class="rest">
+          <div><h3>식당 B</h3>
+            <div class="rate"><b>4.4</b><span>후기 86</span></div>
+            <div class="meta"><span class="price">9,500원~</span> · 도보 11분</div></div>
+          <div class="photo">사진</div>
+          <button class="btn primary go">여기로 정하기</button>
+        </div>
+        <div class="ex">식당 이름·평점·가격은 모두 예시입니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    근거: docs/콘셉트.md, docs/화면목록.md의 ‘1 고르기’ 화면. 색과 캐릭터는 제안이며, 설문(AI 가상 응답 62건)에서 나온 것이 아닙니다. 예시의 식당과 숫자는 실제 데이터가 아닙니다.
+  </footer>
+</main>
+
+<script>
+const avatar = `<svg class="avatar" viewBox="0 0 40 40" aria-hidden="true">
+  <circle cx="20" cy="22" r="15" fill="#e8742f"/><circle cx="20" cy="22" r="15" fill="none" stroke="#c94a12" stroke-width="1.5"/>
+  <path d="M20 7 C20 3 25 2 28 4 C26 8 23 9 20 7Z" fill="#2f8f4e"/>
+  <circle cx="15" cy="22" r="2" fill="#14263f"/><circle cx="25" cy="22" r="2" fill="#14263f"/>
+  <path d="M15.5 27 Q20 31 24.5 27" fill="none" stroke="#14263f" stroke-width="2" stroke-linecap="round"/></svg>`;
+const talks = [
+  ['고르기 화면', '오늘은 여기 어때? 평점 <b>4.6</b>이야.'],
+  ['가격 칩을 켰을 때', '<b>1만 원</b> 아래만 골라 봤어.'],
+  ['결과가 없을 때', '조건에 맞는 곳이 없어. 칩을 끄고 볼래?'],
+  ['후기가 별로일 때', '여기는 후기가 <b>3.1</b>이야. 다른 곳 볼래?'],
+  ['정했어요 화면', '좋아, 여기로 가자! 주소 복사해 둘게.'],
+  ['다녀온 뒤', '다녀왔어? 별점 하나만 남겨 줘.'],
+];
+document.getElementById('talks').innerHTML = talks.map(([c, t]) =>
+  `<div class="talk">${avatar}<div><small>${c}</small><div class="bubble">${t}</div></div></div>`).join('');
+</script>
+</body>
+</html>
