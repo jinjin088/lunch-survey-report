@@ -177,7 +177,7 @@ const AVATAR = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="
 <path d="M20 7 C20 3 25 2 28 4 C26 8 23 9 20 7Z" fill="#2f8f4e"/><circle cx="15" cy="22" r="2" fill="#14263f"/><circle cx="25" cy="22" r="2" fill="#14263f"/>
 <path d="M15.5 27 Q20 31 24.5 27" fill="none" stroke="#14263f" stroke-width="2" stroke-linecap="round"/></svg>`;
 
-const state = { within30: false, autumn: false, spring: false, picked: null, visited: false, ratings: {}, stars: 0 };
+const state = { within30: false, autumn: false, spring: false, picked: null, went: null, visited: false, ratings: {}, stars: 0 };
 try { state.ratings = JSON.parse(localStorage.getItem('jeju-ratings') || '{}'); } catch (e) {}
 const saveRatings = () => { try { localStorage.setItem('jeju-ratings', JSON.stringify(state.ratings)); } catch (e) {} };
 
@@ -210,7 +210,7 @@ function home() {
   else if (on === 1 && state.autumn) msg = '가을에 좋은 곳만 골라 봤어.';
   else if (on === 1 && state.spring) msg = '봄에 좋은 곳만 골라 봤어.';
   else msg = `조건에 맞는 곳은 <b>${r.length}곳</b>이야.`;
-  const askRate = state.picked && !state.ratings[state.picked];
+  const askRate = state.went && !state.ratings[state.went]; // 다녀왔다고 눌렀을 때만 배너
   app.innerHTML = `<main class="screen">
     <div class="top"><h1>오늘 어디 갈까?</h1><span>귤이가 골라 봤어</span></div>
     ${askRate ? `<div class="banner"><span>다녀왔어? 별점 하나만 남겨 줘.</span><button data-go="#/rate">별점 남기기</button></div>` : ''}
@@ -259,7 +259,7 @@ function detail(id) {
       <button class="btn primary" id="pick">여기로 정하기</button>
     </div>
   </main>`;
-  document.getElementById('pick').onclick = () => { state.picked = o.id; go('#/picked'); };
+  document.getElementById('pick').onclick = () => { state.picked = o.id; state.went = null; go('#/picked'); };
 }
 
 function picked() {
@@ -274,10 +274,11 @@ function picked() {
     <div class="cta">
       <button class="btn ghost" id="copy">위치 복사</button>
       <a class="btn secondary" href="${mapUrl}" target="_blank" rel="noopener">지도 앱 열기</a>
-      <button class="btn text" data-go="#/rate">다녀왔어요</button>
+      <button class="btn text" id="went">다녀왔어요</button>
       <button class="btn text" data-go="#/home">다시 고르기</button>
     </div>
   </main>`;
+  document.getElementById('went').onclick = () => { state.went = o.id; go('#/rate'); };
   document.getElementById('copy').onclick = async () => {
     const text = `${o.name} (${o.location})`;
     try { await navigator.clipboard.writeText(text); }
