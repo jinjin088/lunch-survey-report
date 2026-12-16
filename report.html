@@ -53,6 +53,16 @@
   table { border-collapse: collapse; width: 100%; margin-top: 8px; background: var(--surface); }
   th, td { border: 1px solid var(--grid); padding: 5px 10px; text-align: left; font-variant-numeric: tabular-nums; }
   th { color: var(--ink-2); font-weight: 600; }
+  .insights h2 { font-size: 20px; margin: 28px 0 4px; }
+  .insights .lead { color: var(--ink-2); font-size: 14px; margin: 0 0 12px; }
+  .insight { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+             padding: 16px 18px; margin-bottom: 12px; }
+  .insight h3 { font-size: 16px; margin: 0 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  .insight h3 .no { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--s1);
+                    color: #fff; font-size: 13px; text-align: center; line-height: 24px; }
+  .insight dl { margin: 0; font-size: 14.5px; }
+  .insight dt { color: var(--ink-2); font-size: 12px; font-weight: 600; margin-top: 8px; }
+  .insight dd { margin: 0; }
   @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -66,6 +76,52 @@
     표본이 적은 구간(예: 도시락 3명, 편의점 4명)은 참고로만 봐 주세요.</div>
 
   <div id="charts"></div>
+
+  <section class="insights">
+    <h2>인사이트 5가지</h2>
+    <p class="lead">응답 62건에서 보이는 경향이며, 원인을 확정하는 것은 아닙니다.
+      "앱"은 점심 메뉴를 추천하고 고르는 앱을 기준으로 적었습니다.</p>
+
+    <article class="insight">
+      <h3><span class="no">1</span>점심은 맛과 가격으로 정해진다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>맛 23명(37.1%) + 가격 17명(27.4%) = 40명(64.5%), 건강은 12명(19.4%)</dd>
+        <dt>앱 반영</dt><dd>추천 목록의 기본 정렬을 맛(평점)과 가격으로 두고, 건강은 보조 필터로 둡니다.</dd>
+      </dl>
+    </article>
+
+    <article class="insight">
+      <h3><span class="no">2</span>메뉴는 세 가지에 몰려 있고 자주 먹는다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>한식·분식·일식 46명(74.2%), 주 4회 이상 외식 33명(53.2%)</dd>
+        <dt>앱 반영</dt><dd>첫 화면에 한식·분식·일식을 먼저 보여 주고, 최근 먹은 메뉴는 추천에서 빼 반복을 줄입니다.</dd>
+      </dl>
+    </article>
+
+    <article class="insight">
+      <h3><span class="no">3</span>예산은 1만 원 안팎이 중심이다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>7,000~9,999원 21명 + 10,000~12,999원 19명 = 40명(64.5%), 1만 원 미만 34명(54.8%)</dd>
+        <dt>앱 반영</dt><dd>가격 필터의 기본 구간을 7천~1.3만 원으로 두고, "1만 원 미만" 빠른 선택 버튼을 제공합니다.</dd>
+      </dl>
+    </article>
+
+    <article class="insight">
+      <h3><span class="no">4</span>가장 많이 가는 근처 식당의 만족도가 가장 낮다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>근처 식당 25명(40.3%)인데 평균 3.40점, 배달(12명)은 4.17점, 전체 평균은 3.73점</dd>
+        <dt>앱 반영</dt><dd>근처 식당 카드에 평점과 후기를 크게 보여 주고, 별점을 남기도록 유도해 좋은 곳을 골라낼 수 있게 합니다.</dd>
+      </dl>
+    </article>
+
+    <article class="insight">
+      <h3><span class="no">5</span>응답이 가장 많은 30대의 만족도가 낮다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>30대 21명(33.9%)의 평균 3.19점, 40대(11명)는 4.18점, 전체 평균은 3.73점</dd>
+        <dt>앱 반영</dt><dd>30대 사용자에게 "아쉬웠던 점" 한 문항을 물어 추천 기준을 보완합니다.</dd>
+      </dl>
+    </article>
+  </section>
 
   <details>
     <summary>데이터 표로 보기</summary>
