@@ -78,9 +78,11 @@
   .group dl { margin: 0; font-size: 14.5px; }
   .group dt { color: var(--ink-2); font-size: 12px; font-weight: 600; margin-top: 8px; }
   .group dd { margin: 0; }
-  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .pdf-btn { flex: none; background: var(--s1); color: #fff; border: 0; border-radius: 8px;
              padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  a.pdf-btn { display: inline-block; text-decoration: none; line-height: 1.5; }
   .pdf-btn:hover { filter: brightness(1.1); }
   .pdf-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
@@ -110,7 +112,11 @@
       <h1>점심 메뉴 선호도 설문 리포트</h1>
       <p class="sub">자료: docs/설문결과.xlsx · 응답 기간 2026-12-01 ~ 12-07</p>
     </div>
-    <button type="button" class="pdf-btn no-print" onclick="window.print()">PDF로 저장</button>
+    <div class="actions no-print">
+      <button type="button" class="pdf-btn" onclick="window.print()">PDF로 저장</button>
+      <a class="pdf-btn" href="report.docx" download="report.docx">Word로 받기</a>
+      <a class="pdf-btn" href="report.xlsx" download="report.xlsx">Excel로 받기</a>
+    </div>
   </div>
 
   <div class="stats" id="stats"></div>
