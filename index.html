@@ -64,6 +64,9 @@
   details.story summary { font-weight: 700; cursor: pointer; }
   details.story p { margin: 8px 0 0; }
   details.story .src { color: var(--ink-2); font-size: 11.5px; }
+  .sumcard { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 14.5px; line-height: 1.65; }
+  .sumcard small { display: block; font-size: 11.5px; color: var(--ink-2); font-weight: 700; margin-bottom: 2px; }
+  .rainnote { background: var(--sea-soft); color: var(--ink); border-radius: 12px; padding: 9px 12px; margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .tag { background: var(--sea-soft); color: var(--sea); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; }
 
@@ -177,7 +180,7 @@ const AVATAR = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="
 <path d="M20 7 C20 3 25 2 28 4 C26 8 23 9 20 7Z" fill="#2f8f4e"/><circle cx="15" cy="22" r="2" fill="#14263f"/><circle cx="25" cy="22" r="2" fill="#14263f"/>
 <path d="M15.5 27 Q20 31 24.5 27" fill="none" stroke="#14263f" stroke-width="2" stroke-linecap="round"/></svg>`;
 
-const state = { within30: false, autumn: false, spring: false, picked: null, went: null, visited: false, ratings: {}, stars: 0 };
+const state = { season: false, rainy: false, within30: false, autumn: false, spring: false, picked: null, went: null, visited: false, ratings: {}, stars: 0 };
 try { state.ratings = JSON.parse(localStorage.getItem('jeju-ratings') || '{}'); } catch (e) {}
 const saveRatings = () => { try { localStorage.setItem('jeju-ratings', JSON.stringify(state.ratings)); } catch (e) {} };
 
@@ -192,8 +195,30 @@ function toast(msg) { const t = document.getElementById('toast'); t.textContent 
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
 const go = h => { location.hash = h; };
 
+// 지금 계절 (오늘 날짜 기준). 데이터의 bestSeasons 표기에 맞춰 짝지음
+const M = new Date().getMonth() + 1;
+const NOW = M === 12 || M === 1 ? { name: '겨울', keys: ['겨울'] }
+  : M === 2 ? { name: '겨울', keys: ['겨울', '늦겨울', '초봄'] }
+  : M === 3 ? { name: '봄', keys: ['봄', '초봄'] }
+  : M <= 5 ? { name: '봄', keys: ['봄'] }
+  : M <= 8 ? { name: '여름', keys: ['여름'] }
+  : { name: '가을', keys: ['가을'] };
+const RAIN_MAX = 20; // 비 오는 날엔 정상까지 편도 최대 20분 이하(짧게 걷는 곳)
+
+// 귤이 요약: oreums.json의 story·seasonNote·visitorTip 내용을 짧은 반말로 줄인 것 (새 사실은 넣지 않음)
+const SUMMARY = {
+  1: '바다에서 솟은 봉우리야. 해돋이로 유명해서 유네스코 세계자연유산에도 올랐어.',
+  2: '저녁 하늘의 샛별 같아서 새별이야. 가을엔 억새, 늦겨울~초봄엔 들불축제가 열려.',
+  3: '분화구가 보름달처럼 둥글어서 달랑쉬에서 온 이름이야. 기슭의 다랑쉬굴엔 제주 4·3의 아픈 사연이 있어서, 지날 때 조용히 지나가자.',
+  4: '용이 누워 있는 모습 같아서 용눈이야. 능선에 바람이 세고 그늘이 거의 없으니 모자랑 겉옷을 챙기자. 정해진 길로만 걷고 쓰레기는 도로 가져가자.',
+  5: '분화구 세 개가 이어져 오름의 여왕이라 불러. 억새는 10월 말~11월이 제일 좋대.',
+  6: '이름이 아버지를 뜻하는 아부에서 왔다는 말이 있어. 오르기 쉬워서 사철 가볍게 걷기 좋아.',
+};
+
 function list() {
-  let r = O.filter(o => (!state.within30 || o.walkMinutes.summitOneWay[1] <= 30)
+  let r = O.filter(o => (!state.season || o.bestSeasons.some(s => NOW.keys.includes(s)))
+    && (!state.rainy || o.walkMinutes.summitOneWay[1] <= RAIN_MAX)
+    && (!state.within30 || o.walkMinutes.summitOneWay[1] <= 30)
     && (!state.autumn || o.bestSeasons.includes('가을'))
     && (!state.spring || o.bestSeasons.includes('봄')));
   return r.sort((a, b) => a.walkMinutes.summitOneWay[1] - b.walkMinutes.summitOneWay[1] || a.walkMinutes.summitOneWay[0] - b.walkMinutes.summitOneWay[0]);
@@ -201,11 +226,13 @@ function list() {
 
 function home() {
   const r = list();
-  const on = [state.within30, state.autumn, state.spring].filter(Boolean).length;
+  const on = [state.season, state.rainy, state.within30, state.autumn, state.spring].filter(Boolean).length;
   let msg;
   if (!state.visited) msg = '안녕, 나는 귤이야. 오늘 어디 같이 가 볼까?';
   else if (!r.length) msg = '조건에 맞는 곳이 없어. 칩을 끄고 볼래?';
   else if (!on) msg = '가볍게 걷기 좋은 순으로 보여 줄게.';
+  else if (on === 1 && state.rainy) msg = `비 오는 날엔 짧게 걷는 곳이 나아. 정상까지 <b>${RAIN_MAX}분</b> 안으로 골라 봤어. 날씨는 나도 몰라서, 출발 전에 꼭 확인해 줘.`;
+  else if (on === 1 && state.season) msg = `지금은 ${NOW.name}이야. ${NOW.name}에 좋은 곳만 골라 봤어.`;
   else if (on === 1 && state.within30) msg = `정상까지 <b>30분</b> 안에 갈 수 있는 곳만 골라 봤어.`;
   else if (on === 1 && state.autumn) msg = '가을에 좋은 곳만 골라 봤어.';
   else if (on === 1 && state.spring) msg = '봄에 좋은 곳만 골라 봤어.';
@@ -216,6 +243,8 @@ function home() {
     ${askRate ? `<div class="banner"><span>다녀왔어? 별점 하나만 남겨 줘.</span><button data-go="#/rate">별점 남기기</button></div>` : ''}
     ${say(msg)}
     <div class="chips" role="group" aria-label="걸러 보기">
+      <button class="chip" data-chip="rainy" aria-pressed="${state.rainy}">비 오는 날엔 짧게</button>
+      <button class="chip" data-chip="season" aria-pressed="${state.season}">지금(${NOW.name}) 좋은 곳</button>
       <button class="chip" data-chip="within30" aria-pressed="${state.within30}">30분 안에</button>
       <button class="chip" data-chip="autumn" aria-pressed="${state.autumn}">가을에 좋은 곳</button>
       <button class="chip" data-chip="spring" aria-pressed="${state.spring}">봄에 좋은 곳</button>
@@ -242,6 +271,8 @@ function detail(id) {
     <h2 class="title">이 오름, 어때?</h2>
     <div class="name">${esc(o.name)}</div><p class="sub">${esc(shortLoc(o))}</p>
     ${say(lines.join(' '))}
+    <p class="sumcard"><small>귤이 요약</small>${esc(SUMMARY[o.id] || '')}</p>
+    ${state.rainy ? `<p class="rainnote">비 오는 날이면 길이 미끄러울 수 있어. 날씨는 출발 전에 꼭 확인해 줘.</p>` : ''}
     <div class="stats">
       <div class="stat"><small>정상까지 (편도)</small><b>${range(w.summitOneWay)}</b></div>
       <div class="stat"><small>높이</small><b>${o.elevationM}m</b></div>
@@ -249,11 +280,11 @@ function detail(id) {
       ${o.relativeHeightM != null ? `<div class="stat"><small>주변보다 솟은 높이</small><b>${o.relativeHeightM}m</b></div>` : ''}
     </div>
     <div class="tags">${o.bestSeasons.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>
-    <details class="story" open><summary>오름 이야기</summary>
+    <details class="story"><summary>원문 이야기 보기 (설문대할망 말투)</summary>
       <p>${esc(o.story)}</p>
       <p>${esc(o.seasonNote)}</p>
       ${o.visitorTip ? `<p><b>가기 전에</b><br>${esc(o.visitorTip)}</p>` : ''}
-      <p class="src">oreums.json 원문이에요. 설문대할망 말투로 쓰여 있어요.</p>
+      <p class="src">oreums.json 원문이에요. 위 요약은 이 내용을 귤이 말투로 줄인 거예요.</p>
     </details>
     <div class="cta">
       <button class="btn primary" id="pick">여기로 정하기</button>
