@@ -63,6 +63,10 @@
   .insight dl { margin: 0; font-size: 14.5px; }
   .insight dt { color: var(--ink-2); font-size: 12px; font-weight: 600; margin-top: 8px; }
   .insight dd { margin: 0; }
+  table.heat { margin-top: 4px; text-align: center; }
+  table.heat th, table.heat td { text-align: center; padding: 8px 6px; font-size: 13px; }
+  table.heat th:first-child { text-align: left; white-space: nowrap; }
+  table.heat td small { display: block; color: var(--ink-2); font-size: 11px; }
   .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .pdf-btn { flex: none; background: var(--s1); color: #fff; border: 0; border-radius: 8px;
              padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -196,7 +200,21 @@ const Q = [
   { id: 'satplace', title: '9. 식사 장소별 평균 만족도', type: '가로 막대 그래프 (평균 점수 순, 괄호는 응답 수)', kind: 'hbar-mean', unit: '점',
     items: [['도시락 (3명)',4.33],['배달 (12명)',4.17],['편의점 (4명)',4.00],['구내식당 (18명)',3.72],['근처 식당 (25명)',3.40]],
     note: ['가장 많이 가는 근처 식당(25명)이 평균 3.40점으로 가장 낮고, 배달(12명)은 4.17점입니다.',
-           '도시락(3명)과 편의점(4명)은 응답이 적어 점수가 높아도 참고용으로만 봐야 합니다.'] }
+           '도시락(3명)과 편의점(4명)은 응답이 적어 점수가 높아도 참고용으로만 봐야 합니다.'] },
+  { id: 'typesat', title: '10. 응답자 유형별 평균 만족도', type: '가로 막대 그래프 (연령대·성별, 괄호는 응답 수)', kind: 'hbar-mean', unit: '점',
+    items: [['연령 10대 (6명)',4.00],['연령 20대 (18명)',3.89],['연령 30대 (21명)',3.19],['연령 40대 (11명)',4.18],['연령 50대 이상 (6명)',4.00],['성별 남성 (40명)',3.55],['성별 여성 (22명)',4.05]],
+    note: ['30대(21명)가 평균 3.19점으로 가장 낮고, 40대(11명)가 4.18점으로 가장 높습니다. 30대를 빼면 나머지 41명의 평균은 4.00점입니다.',
+           '여성(22명)은 4.05점, 남성(40명)은 3.55점으로 0.50점 차이가 납니다.'] },
+  { id: 'sexmenu', title: '11. 성별 선호 메뉴 비교', type: '묶은 가로 막대 그래프 (각 성별 안에서의 비율)', kind: 'gbar',
+    groups: [['남성', 40], ['여성', 22]],
+    items: [['한식',16,7],['분식',9,4],['일식',6,4],['양식',4,3],['중식',3,2],['샐러드/건강식',2,2]],
+    note: ['남녀 모두 한식이 1위입니다(남성 40.0%, 여성 31.8%). 남성은 분식(22.5%)이, 여성은 분식과 일식(각 18.2%)이 뒤를 잇습니다.',
+           '샐러드/건강식은 여성 9.1%로 남성 5.0%의 약 1.8배입니다. 여성 응답이 22명이라 참고용으로 봐 주세요.'] },
+  { id: 'agefactor', title: '12. 연령대별 가장 중요한 요소', type: '표 (각 연령대 안에서의 비율, 색이 진할수록 높음)', kind: 'heat',
+    cols: ['맛','가격','건강','거리/접근성','양'],
+    items: [['10대',6,[4,1,1,0,0]],['20대',18,[4,6,3,3,2]],['30대',21,[12,5,3,0,1]],['40대',11,[2,3,4,1,1]],['50대 이상',6,[1,2,1,2,0]]],
+    note: ['30대는 맛을 고른 사람이 57.1%(12명)로 압도적이고, 20대는 가격이 33.3%(6명)로 가장 많습니다.',
+           '40대는 건강이 36.4%(4명)로 1위이고, 50대 이상은 거리/접근성과 가격이 각 33.3%(2명)입니다.'] }
 ];
 
 const fmtPct = v => (v / N * 100).toFixed(1) + '%';
@@ -259,14 +277,59 @@ function donut(q) {
   return svg + legend;
 }
 
+function gbar(q) {
+  const cols = ['var(--s1)', 'var(--s2)'], items = q.items;
+  const pc = (v, gi) => v / q.groups[gi][1] * 100;
+  const max = niceMax(Math.max(...items.flatMap(it => [pc(it[1], 0), pc(it[2], 1)])));
+  const x0 = 120, x1 = 450, rowH = 56, top = 8, h = top + items.length * rowH + 28;
+  const sx = v => x0 + (x1 - x0) * v / max;
+  let s = `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${q.title}">`;
+  ticksFor(max).forEach(t => {
+    s += `<line class="grid" x1="${sx(t)}" x2="${sx(t)}" y1="${top}" y2="${h - 28}"/>`;
+    s += `<text x="${sx(t)}" y="${h - 10}" text-anchor="middle">${t}%</text>`;
+  });
+  items.forEach((it, i) => {
+    const y0 = top + i * rowH + 4;
+    s += `<text class="lbl" x="${x0 - 8}" y="${y0 + 26}" text-anchor="end">${it[0]}</text>`;
+    [1, 2].forEach((k, gi) => {
+      const v = it[k], p = pc(v, gi), y = y0 + gi * 22, w = sx(p) - x0, r = Math.min(4, w / 2);
+      s += `<path d="M${x0} ${y} H${x0 + w - r} Q${x0 + w} ${y} ${x0 + w} ${y + r} V${y + 16 - r} Q${x0 + w} ${y + 16} ${x0 + w - r} ${y + 16} H${x0} Z" fill="${cols[gi]}"><title>${it[0]} · ${q.groups[gi][0]}: ${v}명 (${p.toFixed(1)}%)</title></path>`;
+      s += `<text class="val" x="${x0 + w + 8}" y="${y + 13}">${p.toFixed(1)}% (${v}명)</text>`;
+    });
+  });
+  const legend = '<div class="legend">' + q.groups.map(([l, n], gi) =>
+    `<span><i style="background:${cols[gi]}"></i>${l} (${n}명)</span>`).join('') + '</div>';
+  return s + '</svg>' + legend;
+}
+
+function heat(q) {
+  let t = '<table class="heat"><tr><th>연령대</th>' + q.cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  q.items.forEach(([label, n, counts]) => {
+    t += `<tr><th>${label} (${n}명)</th>` + counts.map(v => {
+      const p = v / n * 100, mix = Math.min(60, p);
+      return `<td style="background:color-mix(in srgb, var(--s1) ${mix.toFixed(0)}%, transparent)" title="${label} ${v}명 (${p.toFixed(1)}%)">${p.toFixed(1)}%<small>${v}명</small></td>`;
+    }).join('') + '</tr>';
+  });
+  return t + '</table>';
+}
+
 const charts = document.getElementById('charts'), tables = document.getElementById('tables');
 Q.forEach(q => {
-  const body = q.kind === 'hbar' ? hbar(q, false) : q.kind === 'hbar-mean' ? hbar(q, true) : q.kind === 'vbar' ? vbar(q) : donut(q);
+  const body = q.kind === 'hbar' ? hbar(q, false) : q.kind === 'hbar-mean' ? hbar(q, true) : q.kind === 'vbar' ? vbar(q)
+             : q.kind === 'gbar' ? gbar(q) : q.kind === 'heat' ? heat(q) : donut(q);
   charts.insertAdjacentHTML('beforeend', `<section class="card"><h2>${q.title}</h2><p class="type">${q.type}</p>${body}
     <div class="analysis">${q.note.map(t => `<p>${t}</p>`).join('')}</div></section>`);
   const mean = q.kind === 'hbar-mean';
-  tables.insertAdjacentHTML('beforeend', `<table><tr><th>${q.title}</th><th>${mean ? '평균 점수' : '응답 수'}</th>${mean ? '' : '<th>비율</th>'}</tr>` +
-    q.items.map(([l, v]) => `<tr><td>${l}</td><td>${mean ? v.toFixed(2) : v}</td>${mean ? '' : `<td>${fmtPct(v)}</td>`}</tr>`).join('') + '</table>');
+  if (q.kind === 'gbar') {
+    tables.insertAdjacentHTML('beforeend', `<table><tr><th>${q.title}</th><th>${q.groups[0][0]} ${q.groups[0][1]}명</th><th>${q.groups[1][0]} ${q.groups[1][1]}명</th></tr>` +
+      q.items.map(([l, a, b]) => `<tr><td>${l}</td><td>${a}명 (${(a / q.groups[0][1] * 100).toFixed(1)}%)</td><td>${b}명 (${(b / q.groups[1][1] * 100).toFixed(1)}%)</td></tr>`).join('') + '</table>');
+  } else if (q.kind === 'heat') {
+    tables.insertAdjacentHTML('beforeend', `<table><tr><th>${q.title}</th>${q.cols.map(c => `<th>${c}</th>`).join('')}</tr>` +
+      q.items.map(([l, n, cs]) => `<tr><td>${l} (${n}명)</td>${cs.map(v => `<td>${v}명 (${(v / n * 100).toFixed(1)}%)</td>`).join('')}</tr>`).join('') + '</table>');
+  } else {
+    tables.insertAdjacentHTML('beforeend', `<table><tr><th>${q.title}</th><th>${mean ? '평균 점수' : '응답 수'}</th>${mean ? '' : '<th>비율</th>'}</tr>` +
+      q.items.map(([l, v]) => `<tr><td>${l}</td><td>${mean ? v.toFixed(2) : v}</td>${mean ? '' : `<td>${fmtPct(v)}</td>`}</tr>`).join('') + '</table>');
+  }
 });
 
 const sat = Q.find(q => q.id === 'sat').items.reduce((a, [l, v], i) => a + (i + 1) * v, 0) / N;
