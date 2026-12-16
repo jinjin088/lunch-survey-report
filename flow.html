@@ -11,6 +11,7 @@
     --nice-fill: #fafbfc; --nice-stroke: #7d8896;
     --tab-fill: #fff1e8; --tab-stroke: #f47230;
     --bad: #d92d20; --bad-fill: #fdecea;
+    --new: #0b7a5c; --new-fill: #e3f6ee;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -19,6 +20,7 @@
       --nice-fill: #1a2029; --nice-stroke: #8693a3;
       --tab-fill: #3a2417; --tab-stroke: #e76624;
       --bad: #f97066; --bad-fill: #3b1c1a;
+      --new: #4cc9a0; --new-fill: #11322a;
     }
   }
   * { box-sizing: border-box; }
@@ -129,6 +131,25 @@
     <p><b style="color:var(--bad)">③ 후기만으로 가도 될지 정하기 어렵습니다.</b> 평점이 높은 곳이 1만 원을 넘거나 멀면 맛과 가격 중 무엇을 따를지 헷갈려 ‘아니오’로 돌아가 다시 고르게 됩니다.</p>
     <p><b style="color:var(--bad)">④ 정한 식당을 일정으로 이어 줄 곳이 없습니다.</b> 앱에서 정해도 지도 앱이나 메모로 옮겨야 합니다.</p>
   </div>
+  <h2><span class="badge" style="background:var(--bad)">흐름</span>외국인 여행자로 같은 흐름을 따라가 보면</h2>
+  <p class="shape">가상 페르소나 <b>에밀리</b>(28세, 한국어를 못 하는 개인 여행객, 2박 3일, 렌터카 없이 택시·버스 이용). 같은 비 오는 둘째 날 아침, 같은 흐름을 따라가 막히는 곳과 필요한 메뉴를 붙였습니다. <b>이 페르소나는 설문 근거가 없습니다.</b> 설문은 20·30대 직장인 62건이고 국적·언어는 묻지 않았습니다.</p>
+  <div class="legend" style="margin-bottom:8px">
+    <span><svg viewBox="0 0 44 18"><circle cx="22" cy="9" r="8" fill="var(--bad)"/></svg>외국인이 막히는 곳</span>
+    <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--new-fill)" stroke="var(--new)" stroke-width="2"/></svg>추가 메뉴 · 실선 = 꼭 필요</span>
+    <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--new-fill)" stroke="var(--new)" stroke-width="2" stroke-dasharray="5 4"/></svg>추가 메뉴 · 점선 = 있으면 좋음</span>
+  </div>
+  <div class="card">
+    <svg class="tree" id="foreignflow" viewBox="0 0 1180 520" role="img" aria-label="외국인 여행자가 같은 흐름에서 막히는 곳 6곳과 각각 추가할 메뉴"></svg>
+  </div>
+  <div class="why">
+    <p><b style="color:var(--bad)">① 앱 열기:</b> 한국어뿐이면 첫 화면부터 읽지 못합니다. → <b style="color:var(--new)">언어·통화 설정</b> (꼭 필요, 처음 열 때 한 번)</p>
+    <p><b style="color:var(--bad)">② 고르기 화면:</b> 식당 종류·메뉴 이름이 한글이고 “1만 원 미만” 버튼의 금액도 감이 오지 않습니다. → <b style="color:var(--new)">영문 메뉴 이름과 내 통화로 환산한 가격</b> (꼭 필요)</p>
+    <p><b style="color:var(--bad)">③ 후보 훑기:</b> 채식·할랄·알레르기를 걸러 낼 수 없어 재료를 모른 채 고르게 됩니다. → <b style="color:var(--new)">식이 제한 필터</b> (있으면 좋음)</p>
+    <p><b style="color:var(--bad)">④ 식당 상세:</b> 영어 메뉴판이 있는지, 외국 카드가 되는지 알 수 없습니다. → <b style="color:var(--new)">사진 메뉴판 · 결제 수단 표시</b> (있으면 좋음)</p>
+    <p><b style="color:var(--bad)">⑤ 후기를 보고 가도 되나?:</b> 후기가 한국어라 판단 기준인 후기를 못 읽습니다. → <b style="color:var(--new)">후기 번역</b> (꼭 필요)</p>
+    <p><b style="color:var(--bad)">⑥ 일정에 옮기기:</b> 택시 기사님에게 갈 곳을 전하거나 쓰던 지도 앱으로 옮길 방법이 없습니다. → <b style="color:var(--new)">한글 주소 카드 · 외부 지도 열기</b> (꼭 필요)</p>
+  </div>
+  <p class="note">외국인 여행자 흐름은 이 구조를 따라가 본 추정입니다. 추가 메뉴의 우선순위는 한국어를 못 하는 여행객을 겨냥할 때의 제안이고, 겨냥할지는 아직 정해지지 않았습니다.</p>
   <p class="note">설문 응답이 아니라 이 구조를 따라가 본 추정이며, 실제 사용 테스트로 확인한 것이 아닙니다. 설문은 평소 점심에 관한 AI 가상 응답 62건이어서, 두 구성과 이 흐름 모두 검증 전의 가설입니다.</p>
 </main>
 
@@ -264,6 +285,89 @@ render(document.getElementById('treeB'), [
       el('circle', { cx:bx, cy:by, r:12, fill:'var(--bad)', stroke:'var(--surface)', 'stroke-width':2 });
       const c = el('text', { x:bx, y:by + 4.5, 'text-anchor':'middle', 'font-size':13, 'font-weight':700, fill:'#fff' }); c.textContent = n.bad;
     }
+  });
+})();
+
+// 외국인 여행자: 같은 흐름 + 막히는 곳 + 추가 메뉴
+(function () {
+  const svg = document.getElementById('foreignflow');
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+  const defs = el('defs', {});
+  const m = el('marker', { id:'ff-a', viewBox:'0 0 10 10', refX:8, refY:5, markerWidth:8, markerHeight:8, orient:'auto' }, defs);
+  el('path', { d:'M0,0 L10,5 L0,10 z', fill:'var(--ink-2)' }, m);
+  const A = 60, B = 330;
+  const N = {
+    n1:{ t:'terminal', cx:100,  cy:A, w:170, h:70, a:'둘째 날 아침, 비', b:'에밀리, 한국어 못 함' },
+    n2:{ t:'action',   cx:300,  cy:A, w:140, h:70, a:'앱 열기', b:'', bad:1 },
+    n3:{ t:'screen',   cx:520,  cy:A, w:190, h:70, a:'① 고르기 화면', b:'추천 목록 · 가격 버튼', bad:2 },
+    n4:{ t:'decision', cx:790,  cy:A, w:200, h:100, a:'가격 버튼을', b:'누를까?' },
+    n5:{ t:'action',   cx:1050, cy:A, w:170, h:70, a:'후보 목록 훑기', b:'맛 평점·가격 순', bad:3 },
+    n7:{ t:'screen',   cx:1050, cy:B, w:170, h:70, a:'② 식당 상세', b:'후기·별점 확인', bad:4 },
+    n8:{ t:'decision', cx:790,  cy:B, w:200, h:100, a:'후기를 보고', b:'가도 되나?', bad:5 },
+    n9:{ t:'action',   cx:520,  cy:B, w:190, h:70, a:'오늘 식사 장소 정함', b:'' },
+    n10:{ t:'action',  cx:300,  cy:B, w:150, h:70, a:'일정에 옮기기', b:'지도·메모 앱으로', bad:6 },
+    n11:{ t:'terminal',cx:100,  cy:B, w:170, h:70, a:'오늘 일정 정함', b:'앱 밖에서 이어서' },
+  };
+  // 추가 메뉴: from = 연결할 흐름 노드, must = 꼭 필요(실선)
+  const M = [
+    { no:1, from:'n2',  cx:290,  cy:200, w:150, a:'언어·통화 설정', b:'처음 열 때 한 번', must:true,  dx:0 },
+    { no:2, from:'n3',  cx:455,  cy:200, w:140, a:'영문 메뉴명·가격', b:'내 통화로 환산', must:true,  dx:-65 },
+    { no:3, from:'n5',  cx:925,  cy:200, w:140, a:'식이 제한 필터', b:'채식·할랄·알레르기', must:false, dx:-125 },
+    { no:4, from:'n7',  cx:1090, cy:455, w:150, a:'사진 메뉴판·결제', b:'카드·현금 표시', must:false, dx:40 },
+    { no:5, from:'n8',  cx:790,  cy:455, w:150, a:'후기 번역', b:'한국어 후기를 내 언어로', must:true,  dx:0 },
+    { no:6, from:'n10', cx:300,  cy:455, w:180, a:'한글 주소 카드', b:'택시에 보여 주기 · 외부 지도', must:true,  dx:0 },
+  ];
+  const R = n => n.cx + n.w / 2, L = n => n.cx - n.w / 2;
+  const edge = (x1, y1, x2, y2, label, lx, ly) => {
+    el('path', { d:`M${x1},${y1} L${x2},${y2}`, fill:'none', stroke:'var(--ink-2)', 'stroke-width':2.5, 'marker-end':'url(#ff-a)' });
+    if (label) { const t = el('text', { x:lx, y:ly, 'text-anchor':'middle', 'font-size':12, fill:'var(--ink-2)', 'font-weight':600 }); t.textContent = label; }
+  };
+  edge(R(N.n1)+2, A, L(N.n2)-4, A);
+  edge(R(N.n2)+2, A, L(N.n3)-4, A);
+  edge(R(N.n3)+2, A, L(N.n4)-4, A);
+  edge(R(N.n4)+2, A, L(N.n5)-4, A, '누르거나 그대로', 928, A - 10);
+  edge(N.n5.cx, A + 37, N.n7.cx, B - 39, '한 곳 누르기', N.n5.cx + 62, 190);
+  edge(L(N.n7)-2, B, R(N.n8)+4, B);
+  edge(L(N.n8)-2, B, R(N.n9)+4, B, '예', 692, B - 10);
+  edge(L(N.n9)-2, B, R(N.n10)+4, B);
+  edge(L(N.n10)-2, B, R(N.n11)+4, B);
+  edge(N.n8.cx, B - 52, N.n4.cx, A + 54);
+  const lbl = el('text', { x:N.n8.cx + 8, y:178, 'font-size':12, 'font-weight':600, fill:'var(--ink-2)' }); lbl.textContent = '아니오 → 다시';
+
+  // 추가 메뉴 연결선(점선)
+  M.forEach(x => {
+    const f = N[x.from], down = x.cy > f.cy;
+    const sx = f.cx + x.dx, sy = down ? f.cy + (f.t === 'decision' ? 50 : 35) : f.cy + 35;
+    const ex = x.cx, ey = x.cy - 32, mid = (sy + ey) / 2;
+    el('path', { d:`M${sx},${sy} V${mid} H${ex} V${ey}`, fill:'none', stroke:'var(--new)', 'stroke-width':2, 'stroke-dasharray':'4 4' });
+  });
+
+  Object.values(N).forEach(n => {
+    const x = n.cx - n.w / 2, y = n.cy - n.h / 2, bad = !!n.bad;
+    const stroke = n.t === 'screen' ? 'var(--tab-stroke)' : n.t === 'decision' ? 'var(--must-stroke)' : n.t === 'terminal' ? 'var(--ink)' : 'var(--nice-stroke)';
+    const fill = n.t === 'screen' ? 'var(--tab-fill)' : n.t === 'decision' ? 'var(--must-fill)' : n.t === 'terminal' ? 'var(--ink)' : 'var(--nice-fill)';
+    if (n.t === 'decision') el('polygon', { points:`${n.cx},${y} ${n.cx + n.w/2},${n.cy} ${n.cx},${y + n.h} ${n.cx - n.w/2},${n.cy}`, fill, stroke, 'stroke-width':2 });
+    else el('rect', { x, y, width:n.w, height:n.h, rx: n.t === 'terminal' ? 35 : 10, fill, stroke, 'stroke-width':2 });
+    const term = n.t === 'terminal', ink = term ? 'var(--bg)' : 'var(--ink)', ink2 = term ? 'var(--bg)' : 'var(--ink-2)', two = n.t === 'decision';
+    const ty = two ? n.cy - 2 : (n.b ? n.cy - 4 : n.cy + 5);
+    const a = el('text', { x:n.cx, y:ty, 'text-anchor':'middle', 'font-size':14.5, 'font-weight':700, fill:ink }); a.textContent = n.a;
+    if (n.b) { const b = el('text', { x:n.cx, y: ty + (two ? 19 : 18), 'text-anchor':'middle', 'font-size': two ? 14.5 : 12, 'font-weight': two ? 700 : 400, fill: two ? ink : ink2 }); b.textContent = n.b; }
+    if (bad) {
+      const bx = two ? n.cx + n.w / 2 - 26 : n.cx + n.w / 2 - 6, by = two ? y + 22 : y + 2;
+      el('circle', { cx:bx, cy:by, r:12, fill:'var(--bad)', stroke:'var(--surface)', 'stroke-width':2 });
+      const c = el('text', { x:bx, y:by + 4.5, 'text-anchor':'middle', 'font-size':13, 'font-weight':700, fill:'#fff' }); c.textContent = n.bad;
+    }
+  });
+
+  M.forEach(x => {
+    const h = 64, rx = x.cx - x.w / 2, ry = x.cy - h / 2;
+    el('rect', { x:rx, y:ry, width:x.w, height:h, rx:10, fill:'var(--new-fill)', stroke:'var(--new)', 'stroke-width':2.5, 'stroke-dasharray': x.must ? 'none' : '6 5' });
+    const a = el('text', { x:x.cx, y:x.cy - 5, 'text-anchor':'middle', 'font-size':14, 'font-weight':700, fill:'var(--ink)' }); a.textContent = x.a;
+    const b = el('text', { x:x.cx, y:x.cy + 14, 'text-anchor':'middle', 'font-size':11.5, fill:'var(--ink-2)' }); b.textContent = x.b;
+    const bx = rx + 12, by = ry + 2;
+    el('circle', { cx:bx, cy:by, r:11, fill:'var(--new)', stroke:'var(--surface)', 'stroke-width':2 });
+    const c = el('text', { x:bx, y:by + 4.5, 'text-anchor':'middle', 'font-size':12.5, 'font-weight':700, fill:'var(--bg)' }); c.textContent = x.no;
   });
 })();
 </script>
