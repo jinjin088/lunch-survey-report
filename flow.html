@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 여행 도우미 앱 메뉴 구조도</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #ffffff; --ink: #1c2530; --ink-2: #5b6573; --line: #9aa5b4;
+    --must-fill: #e6f0fd; --must-stroke: #257de0; --must-ink: #0f4c94;
+    --nice-fill: #fafbfc; --nice-stroke: #7d8896;
+    --tab-fill: #fff1e8; --tab-stroke: #f47230;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --surface: #1a2029; --ink: #e8edf3; --ink-2: #a2adbb; --line: #5d6978;
+      --must-fill: #16304f; --must-stroke: #338ced; --must-ink: #bcd9fb;
+      --nice-fill: #1a2029; --nice-stroke: #8693a3;
+      --tab-fill: #3a2417; --tab-stroke: #e76624;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .sub { color: var(--ink-2); font-size: 14px; margin: 0 0 18px; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend svg { width: 44px; height: 18px; }
+  .card { background: var(--surface); border: 1px solid rgba(128,128,128,.25); border-radius: 14px; padding: 12px; overflow-x: auto; }
+  svg.tree { width: 100%; min-width: 900px; height: auto; display: block; }
+  .why { margin-top: 18px; background: var(--surface); border: 1px solid rgba(128,128,128,.25);
+    border-radius: 14px; padding: 16px 20px; }
+  .why h2 { font-size: 16px; margin: 0 0 8px; }
+  .why p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.7; }
+  .note { color: var(--ink-2); font-size: 12.5px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>제주 여행 도우미 앱 메뉴 구조도</h1>
+  <p class="sub">‘꼭 필요’ 3개 기능(실선)을 중심으로 그렸고, ‘있으면 좋음’ 4개(점선)를 함께 놓았습니다. 번호는 <a href="docs/기능목록.md" style="color:inherit">기능목록</a>의 후보 번호입니다.</p>
+
+  <div class="legend">
+    <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--must-fill)" stroke="var(--must-stroke)" stroke-width="2"/></svg>실선 = 꼭 필요</span>
+    <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--nice-fill)" stroke="var(--nice-stroke)" stroke-width="2" stroke-dasharray="5 4"/></svg>점선 = 있으면 좋음</span>
+    <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--tab-fill)" stroke="var(--tab-stroke)" stroke-width="2"/></svg>주황 = 하단 탭(첫 단계 메뉴)</span>
+  </div>
+
+  <div class="card">
+    <svg class="tree" id="tree" viewBox="0 0 1180 470" role="img"
+         aria-label="제주 여행 도우미 앱 메뉴 구조: 하단 탭 2개와 그 아래 화면·기능"></svg>
+  </div>
+
+  <section class="why">
+    <h2>왜 이렇게 구성했나</h2>
+    <p>핵심 페르소나 김민재는 점심 직전 짧은 시간에 “어디 가지?”를 정하므로, 첫 화면에서 평점·가격 정렬과 “1만 원 미만” 버튼을 바로 보이게 했습니다.</p>
+    <p>‘꼭 필요’ 3개는 모두 “고르기 → 후기 확인” 한 줄에 있어 두 번 눌러 닿고, 나머지 페르소나용 기능은 점선 가지로 붙여 더하고 빼기 쉽게 했습니다.</p>
+    <p>화면이 “탭 → 화면 → 기능”으로 내려가는 구조라 위계가 한눈에 보이는 나무(트리) 모양을 골랐습니다.</p>
+  </section>
+  <p class="note">설문은 평소 점심에 관한 AI 가상 응답 62건이어서, 이 구조는 검증 전의 가설입니다.</p>
+</main>
+
+<script>
+const W = 150, H = 66;
+const nodes = [
+  { id:'root', cx:685, y:16,  w:260, h:56, kind:'root', t:'제주 여행 도우미', s:'하단 탭 2개' },
+  { id:'home', cx:400, y:128, w:230, h:64, kind:'tab', p:'root', t:'식당 고르기 (홈)', s:'탭 1 · 첫 화면' },
+  { id:'trip', cx:970, y:128, w:200, h:64, kind:'tab', p:'root', t:'내 여행', s:'탭 2' },
+
+  { id:'a', cx:80,  y:250, kind:'must', p:'home', t:'추천 목록', s:'맛 평점·가격 정렬', n:'꼭 필요 · 1' },
+  { id:'b', cx:240, y:250, kind:'must', p:'home', t:'“1만 원 미만” 버튼', s:'가격 빠른 선택', n:'꼭 필요 · 2' },
+  { id:'c', cx:400, y:250, kind:'must', p:'home', t:'식당 상세 화면', s:'목록에서 누르면 열림', n:'꼭 필요 · 6' },
+  { id:'d', cx:560, y:250, kind:'nice', p:'home', t:'먹은 메뉴 제외', s:'추천에서 반복 빼기', n:'있으면 좋음 · 3' },
+  { id:'e', cx:720, y:250, kind:'nice', p:'home', t:'가까운 순·도보 시간', s:'정렬 옵션', n:'있으면 좋음 · 5' },
+
+  { id:'c1', cx:320, y:372, kind:'must', p:'c', t:'후기·별점 크게 보기', s:'실망할 곳 걸러내기', n:'꼭 필요 · 6' },
+  { id:'c2', cx:480, y:372, kind:'must', p:'c', t:'별점 남기기', s:'다녀온 뒤 바로', n:'꼭 필요 · 6' },
+
+  { id:'f', cx:900,  y:250, w:140, kind:'nice', p:'trip', t:'하루 식비 예산', s:'남은 예산 표시', n:'있으면 좋음 · 7' },
+  { id:'g', cx:1050, y:250, w:140, kind:'nice', p:'trip', t:'아쉬웠던 점 한 문항', s:'여행 후 질문', n:'있으면 좋음 · 8' },
+];
+const byId = Object.fromEntries(nodes.map(n => { n.w = n.w || W; n.h = n.h || H; return [n.id, n]; }));
+const svg = document.getElementById('tree');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); (parent||svg).appendChild(e); return e; };
+
+// connectors first (under boxes)
+nodes.filter(n => n.p).forEach(n => {
+  const p = byId[n.p], x1 = p.cx, y1 = p.y + p.h, x2 = n.cx, y2 = n.y, mid = (y1 + y2) / 2;
+  el('path', { d:`M${x1},${y1} V${mid} H${x2} V${y2}`, fill:'none', stroke:'var(--line)',
+    'stroke-width':2, 'stroke-dasharray': n.kind === 'nice' ? '5 5' : 'none' });
+});
+
+nodes.forEach(n => {
+  const x = n.cx - n.w / 2;
+  const nice = n.kind === 'nice', tab = n.kind === 'tab', root = n.kind === 'root';
+  el('rect', { x, y:n.y, width:n.w, height:n.h, rx:10,
+    fill: tab ? 'var(--tab-fill)' : nice ? 'var(--nice-fill)' : root ? 'var(--ink)' : 'var(--must-fill)',
+    stroke: tab ? 'var(--tab-stroke)' : nice ? 'var(--nice-stroke)' : root ? 'var(--ink)' : 'var(--must-stroke)',
+    'stroke-width': 2, 'stroke-dasharray': nice ? '6 5' : 'none' });
+  const ink = root ? 'var(--bg)' : 'var(--ink)';
+  const ink2 = root ? 'var(--bg)' : 'var(--ink-2)';
+  const ty = n.n ? n.y + 22 : n.y + n.h / 2 - 4;
+  const t = el('text', { x:n.cx, y:ty, 'text-anchor':'middle', 'font-size': root ? 17 : 14.5, 'font-weight':700, fill:ink }); t.textContent = n.t;
+  const s = el('text', { x:n.cx, y:ty + 19, 'text-anchor':'middle', 'font-size':12, fill:ink2 }); s.textContent = n.s;
+  if (n.n) {
+    const g = el('text', { x:n.cx, y:n.y + n.h - 8, 'text-anchor':'middle', 'font-size':11.5, 'font-weight':700,
+      fill: nice ? 'var(--ink-2)' : 'var(--must-ink)' }); g.textContent = n.n;
+  }
+});
+</script>
+</body>
+</html>
