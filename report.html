@@ -67,6 +67,17 @@
   table.heat th, table.heat td { text-align: center; padding: 8px 6px; font-size: 13px; }
   table.heat th:first-child { text-align: left; white-space: nowrap; }
   table.heat td small { display: block; color: var(--ink-2); font-size: 11px; }
+  .groups h2 { font-size: 20px; margin: 28px 0 4px; }
+  .groups .lead { color: var(--ink-2); font-size: 14px; margin: 0 0 12px; }
+  .group { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+           padding: 16px 18px; margin-bottom: 12px; }
+  .group h3 { font-size: 16px; margin: 0 0 2px; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .group h3 em { font-style: normal; color: var(--ink-2); font-size: 13px; font-weight: 400; white-space: nowrap; }
+  .group .share { height: 8px; background: var(--grid); border-radius: 4px; margin: 6px 0 10px; overflow: hidden; }
+  .group .share span { display: block; height: 100%; background: var(--s1); border-radius: 4px; }
+  .group dl { margin: 0; font-size: 14.5px; }
+  .group dt { color: var(--ink-2); font-size: 12px; font-weight: 600; margin-top: 8px; }
+  .group dd { margin: 0; }
   .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .pdf-btn { flex: none; background: var(--s1); color: #fff; border: 0; border-radius: 8px;
              padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -83,8 +94,8 @@
     body { background: #fff; font-size: 12px; }
     main { max-width: none; padding: 0; }
     .no-print { display: none !important; }
-    .card, .insight, .stat, .notice, table { break-inside: avoid; page-break-inside: avoid; }
-    h1, .card h2, .insights h2, .insights .lead { break-after: avoid; page-break-after: avoid; }
+    .card, .insight, .group, .stat, .notice, table { break-inside: avoid; page-break-inside: avoid; }
+    h1, .card h2, .insights h2, .insights .lead, .groups h2, .groups .lead { break-after: avoid; page-break-after: avoid; }
     .card { margin-bottom: 10px; padding: 14px 16px; }
     .card svg { max-height: 230px; }
     .insights h2 { margin-top: 16px; }
@@ -150,6 +161,53 @@
       <dl>
         <dt>근거 숫자</dt><dd>30대 21명(33.9%)의 평균 3.19점, 40대(11명)는 4.18점, 전체 평균은 3.73점</dd>
         <dt>앱 반영</dt><dd>30대 사용자에게 "아쉬웠던 점" 한 문항을 물어 추천 기준을 보완합니다.</dd>
+      </dl>
+    </article>
+  </section>
+
+  <section class="groups">
+    <h2>대표 그룹 4개</h2>
+    <p class="lead">"점심 선택 시 가장 중요한 요소"를 기준으로 응답자 62명을 나눴습니다(건강과 양은 한 그룹으로 합침).
+      설문에 불편과 원하는 것을 직접 묻지 않아서, "가장 큰 불편"은 만족도가 낮은 곳을 보고 추정했고
+      "가장 원하는 것"은 고른 기준으로 적었습니다.</p>
+
+    <article class="group">
+      <h3>① 맛 우선형 <em>23명 · 37.1%</em></h3>
+      <div class="share"><span style="width:37.1%"></span></div>
+      <dl>
+        <dt>주요 특징</dt><dd>30대 52.2%, 남성 65.2%. 근처 식당 39.1%, 한식 34.8%, 예산 7,000~9,999원 43.5%, 평균 만족도 3.70점</dd>
+        <dt>가장 큰 불편 (추정)</dt><dd>근처 식당 만족도가 3.44점(9명)으로 가장 낮고, 1~2점이 4명(17.4%)입니다.</dd>
+        <dt>가장 원하는 것</dt><dd>맛있는 메뉴</dd>
+      </dl>
+    </article>
+
+    <article class="group">
+      <h3>② 가성비 우선형 <em>17명 · 27.4%</em></h3>
+      <div class="share"><span style="width:27.4%"></span></div>
+      <dl>
+        <dt>주요 특징</dt><dd>남성 82.4%, 20대 35.3%. 근처 식당 47.1%, 한식 52.9%, 예산 7,000~9,999원 41.2%, 평균 만족도 3.47점</dd>
+        <dt>가장 큰 불편 (추정)</dt><dd>구내식당 3.20점(5명), 근처 식당 3.25점(8명)으로 만족도가 낮아, 가격에 비해 만족이 부족한 것으로 보입니다.</dd>
+        <dt>가장 원하는 것</dt><dd>합리적인 가격</dd>
+      </dl>
+    </article>
+
+    <article class="group">
+      <h3>③ 건강·든든 우선형 <em>16명 · 25.8%</em></h3>
+      <div class="share"><span style="width:25.8%"></span></div>
+      <dl>
+        <dt>주요 특징</dt><dd>남녀 각 50.0%, 20대·40대 각 31.3%. 근처 식당 43.8%, 분식 43.8%, 예산 10,000~12,999원 50.0%, 평균 만족도 4.12점</dd>
+        <dt>가장 큰 불편 (추정)</dt><dd>불편이 가장 적은 그룹입니다. 그중 근처 식당이 3.57점(7명)으로 가장 낮고, 1~2점은 1명(6.3%)뿐입니다.</dd>
+        <dt>가장 원하는 것</dt><dd>건강한 메뉴와 넉넉한 양</dd>
+      </dl>
+    </article>
+
+    <article class="group">
+      <h3>④ 가까운 곳 우선형 <em>6명 · 9.7%</em></h3>
+      <div class="share"><span style="width:9.7%"></span></div>
+      <dl>
+        <dt>주요 특징</dt><dd>20대 50.0%, 남녀 각 50.0%. 한식 50.0%, 구내식당 2명, 평균 만족도 3.50점</dd>
+        <dt>가장 큰 불편 (추정)</dt><dd>1~2점이 6명 중 2명(33.3%)으로 비율이 가장 높습니다(구내식당·편의점 각 1명). 인원이 적어 참고용입니다.</dd>
+        <dt>가장 원하는 것</dt><dd>가깝고 접근하기 쉬운 식당</dd>
       </dl>
     </article>
   </section>
