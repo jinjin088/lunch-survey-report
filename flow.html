@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>제주 여행 도우미 앱 메뉴 구조도</title>
+<title>제주 여행 도우미 앱 메뉴 구조도 (A안·B안)</title>
 <style>
   :root {
     --bg: #f7f8fa; --surface: #ffffff; --ink: #1c2530; --ink-2: #5b6573; --line: #9aa5b4;
@@ -24,93 +24,166 @@
     font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
   main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
   h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 28px 0 4px; display: flex; gap: 10px; align-items: baseline; }
+  h2 .badge { background: var(--must-stroke); color: #fff; border-radius: 6px; padding: 1px 9px; font-size: 14px; }
   .sub { color: var(--ink-2); font-size: 14px; margin: 0 0 18px; }
-  .legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
+  .shape { color: var(--ink-2); font-size: 13.5px; margin: 0 0 10px; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
   .legend span { display: inline-flex; align-items: center; gap: 8px; }
   .legend svg { width: 44px; height: 18px; }
-  .card { background: var(--surface); border: 1px solid rgba(128,128,128,.25); border-radius: 14px; padding: 12px; overflow-x: auto; }
+  .card, .why, .cmp { background: var(--surface); border: 1px solid rgba(128,128,128,.25); border-radius: 14px; }
+  .card { padding: 12px; overflow-x: auto; }
   svg.tree { width: 100%; min-width: 900px; height: auto; display: block; }
-  .why { margin-top: 18px; background: var(--surface); border: 1px solid rgba(128,128,128,.25);
-    border-radius: 14px; padding: 16px 20px; }
-  .why h2 { font-size: 16px; margin: 0 0 8px; }
+  .why { margin-top: 12px; padding: 14px 20px; }
   .why p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.7; }
-  .note { color: var(--ink-2); font-size: 12.5px; margin-top: 10px; }
+  .why p:last-child { margin-bottom: 0; }
+  .cmp { margin-top: 12px; padding: 4px 16px 12px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px; table-layout: fixed; }
+  table th:first-child { width: 12%; }
+  table thead th:not(:first-child) { width: 44%; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid rgba(128,128,128,.25); line-height: 1.6; }
+  th { color: var(--ink-2); font-size: 12.5px; font-weight: 600; width: 14%; }
+  thead th { font-size: 14px; color: var(--ink); width: 43%; }
+  tr:last-child td, tr:last-child th { border-bottom: 0; }
+  .pro { color: #1a7f4b; font-weight: 700; } .con { color: #c2410c; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .pro { color: #4cc38a; } .con { color: #f59e6b; } }
+  .rec { margin-top: 12px; padding: 14px 20px; border-radius: 14px; border: 2px solid var(--must-stroke);
+    background: var(--must-fill); font-size: 14.5px; line-height: 1.7; }
+  .note { color: var(--ink-2); font-size: 12.5px; margin-top: 12px; }
 </style>
 </head>
 <body>
 <main>
   <h1>제주 여행 도우미 앱 메뉴 구조도</h1>
-  <p class="sub">‘꼭 필요’ 3개 기능(실선)을 중심으로 그렸고, ‘있으면 좋음’ 4개(점선)를 함께 놓았습니다. 번호는 <a href="docs/기능목록.md" style="color:inherit">기능목록</a>의 후보 번호입니다.</p>
+  <p class="sub">같은 ‘꼭 필요’ 3개 기능을 두 가지 구성으로 그렸습니다. 번호는 <a href="docs/기능목록.md" style="color:inherit">기능목록</a>의 후보 번호입니다.</p>
 
   <div class="legend">
     <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--must-fill)" stroke="var(--must-stroke)" stroke-width="2"/></svg>실선 = 꼭 필요</span>
     <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--nice-fill)" stroke="var(--nice-stroke)" stroke-width="2" stroke-dasharray="5 4"/></svg>점선 = 있으면 좋음</span>
-    <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--tab-fill)" stroke="var(--tab-stroke)" stroke-width="2"/></svg>주황 = 하단 탭(첫 단계 메뉴)</span>
+    <span><svg viewBox="0 0 44 18"><rect x="2" y="2" width="40" height="14" rx="4" fill="var(--tab-fill)" stroke="var(--tab-stroke)" stroke-width="2"/></svg>주황 = 첫 단계 메뉴(탭 또는 단계)</span>
   </div>
 
+  <h2><span class="badge">A안</span>탭 + 나무 구조</h2>
+  <p class="shape">그림 모양: 나무(트리). 화면이 “탭 → 화면 → 기능”으로 내려가는 위계를 보여 줍니다.</p>
   <div class="card">
-    <svg class="tree" id="tree" viewBox="0 0 1180 470" role="img"
-         aria-label="제주 여행 도우미 앱 메뉴 구조: 하단 탭 2개와 그 아래 화면·기능"></svg>
+    <svg class="tree" id="treeA" viewBox="0 0 1180 470" role="img" aria-label="A안: 하단 탭 2개와 그 아래 화면·기능을 나무 모양으로 그린 메뉴 구조"></svg>
   </div>
-
-  <section class="why">
-    <h2>왜 이렇게 구성했나</h2>
+  <div class="why">
     <p>핵심 페르소나 김민재는 점심 직전 짧은 시간에 “어디 가지?”를 정하므로, 첫 화면에서 평점·가격 정렬과 “1만 원 미만” 버튼을 바로 보이게 했습니다.</p>
     <p>‘꼭 필요’ 3개는 모두 “고르기 → 후기 확인” 한 줄에 있어 두 번 눌러 닿고, 나머지 페르소나용 기능은 점선 가지로 붙여 더하고 빼기 쉽게 했습니다.</p>
-    <p>화면이 “탭 → 화면 → 기능”으로 내려가는 구조라 위계가 한눈에 보이는 나무(트리) 모양을 골랐습니다.</p>
-  </section>
-  <p class="note">설문은 평소 점심에 관한 AI 가상 응답 62건이어서, 이 구조는 검증 전의 가설입니다.</p>
+  </div>
+
+  <h2><span class="badge" style="background:var(--tab-stroke)">B안</span>단계 흐름 (탭 없음)</h2>
+  <p class="shape">그림 모양: 왼쪽에서 오른쪽으로 가는 단계 카드. 한 끼를 정하고 남기는 순서를 그대로 보여 줍니다.</p>
+  <div class="card">
+    <svg class="tree" id="treeB" viewBox="0 0 1180 400" role="img" aria-label="B안: 고르기, 확인하기, 남기기 세 단계를 화살표로 이은 단계 흐름 구조"></svg>
+  </div>
+  <div class="why">
+    <p>점심을 정하는 순서(고르기 → 확인하기 → 남기기)를 그대로 화면 순서로 삼아 탭 없이 한 방향으로 이어지게 했습니다. 처음 쓰는 여행객도 설명 없이 따라갈 수 있습니다.</p>
+    <p>‘꼭 필요’ 기능이 단계마다 하나씩 있고, 별점 남기기가 흐름의 끝에 있어 후기 데이터가 자연스럽게 쌓입니다.</p>
+  </div>
+
+  <h2>두 구성 비교</h2>
+  <div class="cmp">
+    <table>
+      <thead><tr><th></th><th>A안 · 탭 + 나무</th><th>B안 · 단계 흐름</th></tr></thead>
+      <tbody>
+        <tr><th>장점</th>
+          <td><span class="pro">+</span> 하단 탭은 익숙한 방식이라 학습이 필요 없습니다.<br>
+              <span class="pro">+</span> 기능이 늘어도 가지로 붙이기 쉽습니다.<br>
+              <span class="pro">+</span> ‘내 여행’ 탭에 예산·기록을 모아 두기 좋습니다.</td>
+          <td><span class="pro">+</span> 순서가 한 방향이라 처음 쓰는 사람도 바로 이해합니다.<br>
+              <span class="pro">+</span> 별점 남기기가 흐름 끝에 있어 후기(6번)가 더 잘 모입니다.<br>
+              <span class="pro">+</span> 화면이 단순해 첫 버전을 빨리 만들 수 있습니다.</td></tr>
+        <tr><th>단점</th>
+          <td><span class="con">−</span> 별점 남기기가 상세 화면 안쪽에 있어 잊기 쉽습니다.<br>
+              <span class="con">−</span> ‘내 여행’ 탭은 ‘꼭 필요’ 기능이 없어 처음엔 거의 비어 있습니다.<br>
+              <span class="con">−</span> 구조가 커서 화면 수가 많아집니다.</td>
+          <td><span class="con">−</span> 기능이 늘면 단계 안에 쌓여 복잡해집니다.<br>
+              <span class="con">−</span> 여행 전체 식비·기록을 한 번에 볼 자리가 없습니다.<br>
+              <span class="con">−</span> 다른 끼니나 이전 기록으로 돌아가는 길이 불편합니다.</td></tr>
+        <tr><th>잘 맞는 상황</th>
+          <td>예산(7)·기록(8) 같은 점선 기능까지 넣은 뒤</td>
+          <td>‘꼭 필요’ 3개만 넣는 첫 버전</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="rec"><b>추천:</b> 첫 버전은 B안으로 시작하고, ‘있으면 좋음’ 기능이 들어오는 시점에 A안의 탭 구조로 넓히는 것을 추천합니다. 핵심 페르소나 김민재에게 가장 중요한 ‘꼭 필요’ 3개가 B안에서는 하나의 흐름으로 이어지기 때문입니다.</p>
+  <p class="note">설문은 평소 점심에 관한 AI 가상 응답 62건이어서, 두 구성 모두 검증 전의 가설입니다.</p>
 </main>
 
 <script>
-const W = 150, H = 66;
-const nodes = [
+const NS = 'http://www.w3.org/2000/svg';
+function render(svg, nodes, arrows) {
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+  const defs = el('defs', {});
+  const mk = el('marker', { id: svg.id + '-arr', viewBox:'0 0 10 10', refX:8, refY:5, markerWidth:8, markerHeight:8, orient:'auto-start-reverse' }, defs);
+  el('path', { d:'M0,0 L10,5 L0,10 z', fill:'var(--tab-stroke)' }, mk);
+  const byId = Object.fromEntries(nodes.map(n => { n.w = n.w || 150; n.h = n.h || 66; return [n.id, n]; }));
+
+  nodes.filter(n => n.p).forEach(n => {
+    const p = byId[n.p], x1 = p.cx, y1 = p.y + p.h, x2 = n.cx, y2 = n.y, mid = (y1 + y2) / 2;
+    el('path', { d:`M${x1},${y1} V${mid} H${x2} V${y2}`, fill:'none', stroke:'var(--line)',
+      'stroke-width':2, 'stroke-dasharray': n.kind === 'nice' ? '5 5' : 'none' });
+  });
+  (arrows || []).forEach(a => {
+    const f = byId[a[0]], t = byId[a[1]];
+    el('path', { d:`M${f.cx + f.w/2 + 4},${f.y + f.h/2} H${t.cx - t.w/2 - 6}`, fill:'none', stroke:'var(--tab-stroke)',
+      'stroke-width':3, 'marker-end':`url(#${svg.id}-arr)` });
+  });
+
+  nodes.forEach(n => {
+    const x = n.cx - n.w / 2;
+    const nice = n.kind === 'nice', tab = n.kind === 'tab', root = n.kind === 'root';
+    el('rect', { x, y:n.y, width:n.w, height:n.h, rx:10,
+      fill: tab ? 'var(--tab-fill)' : nice ? 'var(--nice-fill)' : root ? 'var(--ink)' : 'var(--must-fill)',
+      stroke: tab ? 'var(--tab-stroke)' : nice ? 'var(--nice-stroke)' : root ? 'var(--ink)' : 'var(--must-stroke)',
+      'stroke-width': 2, 'stroke-dasharray': nice ? '6 5' : 'none' });
+    const ink = root ? 'var(--bg)' : 'var(--ink)';
+    const ink2 = root ? 'var(--bg)' : 'var(--ink-2)';
+    const ty = n.n ? n.y + 22 : n.y + n.h / 2 - 4;
+    const t = el('text', { x:n.cx, y:ty, 'text-anchor':'middle', 'font-size': n.fs || (root ? 17 : 14.5), 'font-weight':700, fill:ink }); t.textContent = n.t;
+    const s = el('text', { x:n.cx, y:ty + 19, 'text-anchor':'middle', 'font-size':12, fill:ink2 }); s.textContent = n.s;
+    if (n.n) {
+      const g = el('text', { x:n.cx, y:n.y + n.h - 8, 'text-anchor':'middle', 'font-size':11.5, 'font-weight':700,
+        fill: nice ? 'var(--ink-2)' : 'var(--must-ink)' }); g.textContent = n.n;
+    }
+  });
+}
+
+// A안: 탭 + 나무
+render(document.getElementById('treeA'), [
   { id:'root', cx:685, y:16,  w:260, h:56, kind:'root', t:'제주 여행 도우미', s:'하단 탭 2개' },
   { id:'home', cx:400, y:128, w:230, h:64, kind:'tab', p:'root', t:'식당 고르기 (홈)', s:'탭 1 · 첫 화면' },
   { id:'trip', cx:970, y:128, w:200, h:64, kind:'tab', p:'root', t:'내 여행', s:'탭 2' },
-
   { id:'a', cx:80,  y:250, kind:'must', p:'home', t:'추천 목록', s:'맛 평점·가격 정렬', n:'꼭 필요 · 1' },
   { id:'b', cx:240, y:250, kind:'must', p:'home', t:'“1만 원 미만” 버튼', s:'가격 빠른 선택', n:'꼭 필요 · 2' },
   { id:'c', cx:400, y:250, kind:'must', p:'home', t:'식당 상세 화면', s:'목록에서 누르면 열림', n:'꼭 필요 · 6' },
   { id:'d', cx:560, y:250, kind:'nice', p:'home', t:'먹은 메뉴 제외', s:'추천에서 반복 빼기', n:'있으면 좋음 · 3' },
   { id:'e', cx:720, y:250, kind:'nice', p:'home', t:'가까운 순·도보 시간', s:'정렬 옵션', n:'있으면 좋음 · 5' },
-
   { id:'c1', cx:320, y:372, kind:'must', p:'c', t:'후기·별점 크게 보기', s:'실망할 곳 걸러내기', n:'꼭 필요 · 6' },
   { id:'c2', cx:480, y:372, kind:'must', p:'c', t:'별점 남기기', s:'다녀온 뒤 바로', n:'꼭 필요 · 6' },
-
   { id:'f', cx:900,  y:250, w:140, kind:'nice', p:'trip', t:'하루 식비 예산', s:'남은 예산 표시', n:'있으면 좋음 · 7' },
   { id:'g', cx:1050, y:250, w:140, kind:'nice', p:'trip', t:'아쉬웠던 점 한 문항', s:'여행 후 질문', n:'있으면 좋음 · 8' },
-];
-const byId = Object.fromEntries(nodes.map(n => { n.w = n.w || W; n.h = n.h || H; return [n.id, n]; }));
-const svg = document.getElementById('tree');
-const NS = 'http://www.w3.org/2000/svg';
-const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]); (parent||svg).appendChild(e); return e; };
+]);
 
-// connectors first (under boxes)
-nodes.filter(n => n.p).forEach(n => {
-  const p = byId[n.p], x1 = p.cx, y1 = p.y + p.h, x2 = n.cx, y2 = n.y, mid = (y1 + y2) / 2;
-  el('path', { d:`M${x1},${y1} V${mid} H${x2} V${y2}`, fill:'none', stroke:'var(--line)',
-    'stroke-width':2, 'stroke-dasharray': n.kind === 'nice' ? '5 5' : 'none' });
-});
+// B안: 단계 흐름 (탭 없음)
+render(document.getElementById('treeB'), [
+  { id:'s1', cx:250, y:16, w:300, h:70, kind:'tab', t:'① 고르기', s:'앱을 열면 바로 나오는 한 화면', fs:17 },
+  { id:'s2', cx:610, y:16, w:300, h:70, kind:'tab', t:'② 확인하기', s:'후보를 누르면 열리는 상세', fs:17 },
+  { id:'s3', cx:970, y:16, w:300, h:70, kind:'tab', t:'③ 남기기', s:'먹고 난 뒤', fs:17 },
 
-nodes.forEach(n => {
-  const x = n.cx - n.w / 2;
-  const nice = n.kind === 'nice', tab = n.kind === 'tab', root = n.kind === 'root';
-  el('rect', { x, y:n.y, width:n.w, height:n.h, rx:10,
-    fill: tab ? 'var(--tab-fill)' : nice ? 'var(--nice-fill)' : root ? 'var(--ink)' : 'var(--must-fill)',
-    stroke: tab ? 'var(--tab-stroke)' : nice ? 'var(--nice-stroke)' : root ? 'var(--ink)' : 'var(--must-stroke)',
-    'stroke-width': 2, 'stroke-dasharray': nice ? '6 5' : 'none' });
-  const ink = root ? 'var(--bg)' : 'var(--ink)';
-  const ink2 = root ? 'var(--bg)' : 'var(--ink-2)';
-  const ty = n.n ? n.y + 22 : n.y + n.h / 2 - 4;
-  const t = el('text', { x:n.cx, y:ty, 'text-anchor':'middle', 'font-size': root ? 17 : 14.5, 'font-weight':700, fill:ink }); t.textContent = n.t;
-  const s = el('text', { x:n.cx, y:ty + 19, 'text-anchor':'middle', 'font-size':12, fill:ink2 }); s.textContent = n.s;
-  if (n.n) {
-    const g = el('text', { x:n.cx, y:n.y + n.h - 8, 'text-anchor':'middle', 'font-size':11.5, 'font-weight':700,
-      fill: nice ? 'var(--ink-2)' : 'var(--must-ink)' }); g.textContent = n.n;
-  }
-});
+  { id:'a', cx:170, y:140, p:'s1', kind:'must', t:'추천 목록', s:'맛 평점·가격 정렬', n:'꼭 필요 · 1' },
+  { id:'b', cx:330, y:140, p:'s1', kind:'must', t:'“1만 원 미만” 버튼', s:'가격 빠른 선택', n:'꼭 필요 · 2' },
+  { id:'c1', cx:610, y:140, p:'s2', kind:'must', t:'후기·별점 크게 보기', s:'실망할 곳 걸러내기', n:'꼭 필요 · 6' },
+  { id:'c2', cx:970, y:140, p:'s3', kind:'must', t:'별점 남기기', s:'한 번 눌러 남기기', n:'꼭 필요 · 6' },
+
+  { id:'d', cx:90,  y:268, w:150, p:'a', kind:'nice', t:'먹은 메뉴 제외', s:'추천에서 반복 빼기', n:'있으면 좋음 · 3' },
+  { id:'e', cx:250, y:268, w:150, p:'a', kind:'nice', t:'가까운 순·도보 시간', s:'정렬 옵션', n:'있으면 좋음 · 5' },
+  { id:'f', cx:890, y:268, w:150, p:'c2', kind:'nice', t:'하루 식비 예산', s:'쓴 식비 기록', n:'있으면 좋음 · 7' },
+  { id:'g', cx:1050, y:268, w:150, p:'c2', kind:'nice', t:'아쉬웠던 점 한 문항', s:'여행 후 질문', n:'있으면 좋음 · 8' },
+], [['s1','s2'], ['s2','s3']]);
 </script>
 </body>
 </html>
