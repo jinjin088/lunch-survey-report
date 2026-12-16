@@ -63,13 +63,40 @@
   .insight dl { margin: 0; font-size: 14.5px; }
   .insight dt { color: var(--ink-2); font-size: 12px; font-weight: 600; margin-top: 8px; }
   .insight dd { margin: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .pdf-btn { flex: none; background: var(--s1); color: #fff; border: 0; border-radius: 8px;
+             padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .pdf-btn:hover { filter: brightness(1.1); }
+  .pdf-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  /* 인쇄(PDF): A4, 그래프·카드가 페이지 중간에서 잘리지 않게, 버튼은 숨김 */
+  @page { size: A4 portrait; margin: 14mm; }
+  @media print {
+    :root { color-scheme: light; --page: #ffffff; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+            --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.18); --s1: #257de0; --s2: #f47230; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; font-size: 12px; }
+    main { max-width: none; padding: 0; }
+    .no-print { display: none !important; }
+    .card, .insight, .stat, .notice, table { break-inside: avoid; page-break-inside: avoid; }
+    h1, .card h2, .insights h2, .insights .lead { break-after: avoid; page-break-after: avoid; }
+    .card { margin-bottom: 10px; padding: 14px 16px; }
+    .card svg { max-height: 230px; }
+    .insights h2 { margin-top: 16px; }
+    details { display: none; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>점심 메뉴 선호도 설문 리포트</h1>
-  <p class="sub">자료: docs/설문결과.xlsx · 응답 기간 2026-12-01 ~ 12-07</p>
+  <div class="topbar">
+    <div>
+      <h1>점심 메뉴 선호도 설문 리포트</h1>
+      <p class="sub">자료: docs/설문결과.xlsx · 응답 기간 2026-12-01 ~ 12-07</p>
+    </div>
+    <button type="button" class="pdf-btn no-print" onclick="window.print()">PDF로 저장</button>
+  </div>
 
   <div class="stats" id="stats"></div>
   <div class="notice">모든 문항이 선택형이라 주관식 답변은 없습니다. 비율은 응답 62건 기준이고,
