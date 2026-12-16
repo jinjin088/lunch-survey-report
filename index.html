@@ -25,8 +25,8 @@
   .screen { flex: 1; display: flex; flex-direction: column; padding: 18px 16px 16px; }
   .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
   .top h1 { font-size: 22px; margin: 0; }
-  .top span { font-size: 12.5px; color: var(--ink-2); }
-  .back { align-self: flex-start; background: none; border: 0; color: var(--ink-2); font-weight: 700; padding: 4px 0 10px; font-size: 14.5px; }
+  .top span { font-size: 13px; color: var(--ink-2); }
+  .back { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; background: none; border: 0; color: var(--ink-2); font-weight: 700; padding: 0 12px 0 0; margin-bottom: 4px; font-size: 15px; }
 
   .say { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; }
   .say svg { flex: none; width: 38px; height: 38px; }
@@ -35,20 +35,24 @@
 
   .banner { background: var(--white); border: 1px solid var(--citrus); border-radius: 12px; padding: 10px 12px; font-size: 13.5px;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-  .banner button { background: var(--citrus); color: #fff; border: 0; border-radius: 8px; padding: 7px 10px; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .banner button { background: var(--citrus); color: #fff; border: 0; border-radius: 8px; min-height: 44px; padding: 0 12px; font-weight: 700; font-size: 13px; white-space: nowrap; }
 
-  .chips { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
-  .chip { flex: none; border: 2px solid var(--line); background: var(--white); color: var(--ink); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 700; }
+  /* 칩 줄: 스크롤바는 숨기고, 오른쪽을 흐리게 해서 "옆으로 더 있다"를 알려 줌 */
+  .chips { display: flex; gap: 8px; margin: 0 -16px 12px; padding: 2px 16px 2px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; scroll-snap-align: start; min-height: 44px; border: 2px solid var(--line); background: var(--white); color: var(--ink); border-radius: 999px; padding: 0 16px; font-size: 14.5px; font-weight: 700; }
   .chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: #fff; }
-  .sort { font-size: 12px; color: var(--ink-2); margin: 0 0 8px; }
+  .chips::after { content: ""; flex: none; width: 20px; }
+  .sort { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
 
   .card { width: 100%; text-align: left; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; display: block; color: inherit; }
   .card h3 { margin: 0 0 2px; font-size: 17px; }
-  .card .loc { font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
+  .card .loc { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
   .card .big { display: flex; align-items: baseline; gap: 6px; }
   .card .big b { font-size: 28px; color: var(--sea); line-height: 1; }
-  .card .big span { font-size: 12.5px; color: var(--ink-2); }
-  .card .meta { margin-top: 6px; font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
+  .card .big span { font-size: 13px; color: var(--ink-2); }
+  .card .meta { margin-top: 6px; font-size: 13px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
   .card .more { color: var(--sea); font-weight: 700; white-space: nowrap; }
   .mine { color: var(--citrus); font-weight: 700; }
   .empty { text-align: center; color: var(--ink-2); padding: 24px 8px; font-size: 14.5px; }
@@ -58,25 +62,26 @@
   .sub { font-size: 13px; color: var(--ink-2); margin: 0 0 12px; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .stat { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
-  .stat small { display: block; font-size: 11.5px; color: var(--ink-2); }
+  .stat small { display: block; font-size: 13px; color: var(--ink-2); }
   .stat b { font-size: 20px; color: var(--sea); }
   details.story { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.7; }
-  details.story summary { font-weight: 700; cursor: pointer; }
-  details.story p { margin: 8px 0 0; }
-  details.story .src { color: var(--ink-2); font-size: 11.5px; }
+  details.story { padding: 0 12px; }
+  details.story summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+  details.story p { margin: 0 0 10px; }
+  details.story .src { color: var(--ink-2); font-size: 13px; }
   .sumcard { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 14.5px; line-height: 1.65; }
-  .sumcard small { display: block; font-size: 11.5px; color: var(--ink-2); font-weight: 700; margin-bottom: 2px; }
+  .sumcard small { display: block; font-size: 13px; color: var(--ink-2); font-weight: 700; margin-bottom: 2px; }
   .rainnote { background: var(--sea-soft); color: var(--ink); border-radius: 12px; padding: 9px 12px; margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .tag { background: var(--sea-soft); color: var(--sea); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; }
+  .tag { background: var(--sea-soft); color: var(--sea); border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
 
   .cta { position: sticky; bottom: 0; margin: auto -16px -16px; padding: 12px 16px 16px; background: linear-gradient(to top, var(--fog) 70%, rgba(244,247,251,0)); display: grid; gap: 8px; }
   .btn { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; border-radius: 12px; padding: 14px 16px; font-size: 16.5px; font-weight: 700; }
   .btn.primary { background: var(--citrus); color: #fff; }
   .btn.secondary { background: var(--sea); color: #fff; }
   .btn.ghost { background: transparent; color: var(--sea); border: 2px solid var(--sea); padding: 12px 16px; }
-  .btn.text { background: none; color: var(--ink-2); text-decoration: underline; font-weight: 600; padding: 10px; }
-  .btn:disabled { background: #c9d2de; color: #fff; cursor: not-allowed; }
+  .btn.text { background: none; color: var(--ink-2); text-decoration: underline; font-weight: 600; min-height: 44px; padding: 10px; }
+  .btn:disabled { background: #e3e9f1; color: #4a566a; border: 2px dashed #9aa7ba; padding: 12px 16px; cursor: not-allowed; } /* 글자 대비 6:1, 눌리지 않는 상태가 모양으로도 구분됨 */
 
   .summary { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
   .summary .name { font-size: 22px; margin: 0; }
@@ -86,7 +91,7 @@
   textarea { width: 100%; font: inherit; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 84px; resize: vertical; background: var(--white); color: var(--ink); }
   .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; white-space: nowrap; }
   .toast.show { opacity: 1; }
-  .foot { font-size: 11.5px; color: var(--ink-2); text-align: center; margin-top: 12px; line-height: 1.6; }
+  .foot { font-size: 13px; color: var(--ink-2); text-align: center; margin-top: 12px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -326,7 +331,7 @@ function rate() {
     <h2 class="title">어땠어? 한 번만 눌러 줘</h2>
     <div class="summary"><div class="name">${esc(o.name)}</div></div>
     <div class="stars" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(n => `<button class="${n <= state.stars ? 'on' : ''}" data-star="${n}" role="radio" aria-checked="${n === state.stars}" aria-label="${n}점">★</button>`).join('')}</div>
-    <div id="thanks">${state.stars ? say('고마워! 내 별점은 이 기기에만 저장돼.') : ''}</div>
+    <div id="thanks">${state.stars ? say('고마워! 내 별점은 이 기기에만 저장돼.') : say('별을 먼저 눌러 줘. 한 번이면 돼.')}</div>
     <textarea id="note" placeholder="한마디 남길래? 안 써도 돼.">${prev ? esc(prev.note || '') : ''}</textarea>
     <div class="cta">
       <button class="btn primary" id="save" ${state.stars ? '' : 'disabled'}>남기기</button>
