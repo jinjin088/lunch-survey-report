@@ -53,6 +53,16 @@
   table { border-collapse: collapse; width: 100%; margin-top: 8px; background: var(--surface); }
   th, td { border: 1px solid var(--grid); padding: 6px 10px; text-align: left; font-variant-numeric: tabular-nums; }
   th { color: var(--ink-2); font-weight: 600; }
+  .insights h2 { font-size: 20px; margin: 28px 0 4px; }
+  .insights .lead { color: var(--ink-2); font-size: 14px; margin: 0 0 12px; }
+  .insight { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+             padding: 16px 18px; margin-bottom: 12px; }
+  .insight h3 { font-size: 16px; margin: 0 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  .insight h3 .no { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--s1);
+                    color: #fff; font-size: 13px; text-align: center; line-height: 24px; }
+  .insight dl { margin: 0; font-size: 14.5px; }
+  .insight dt { color: var(--ink-2); font-size: 12px; font-weight: 600; margin-top: 8px; }
+  .insight dd { margin: 0; }
   @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -174,6 +184,52 @@
       <p>알레르기나 식단 제한은 "없음"이 1건(100%)입니다.</p>
       <p>지금 응답으로는 메뉴에서 따로 피해야 할 재료가 없습니다.</p>
     </div>
+  </section>
+
+  <section class="insights">
+    <h2>인사이트 5가지</h2>
+    <p class="lead">응답 1건을 바탕으로 한 초기 관찰입니다. 응답이 늘면 같은 숫자를 다시 확인해야 합니다.
+      "앱"은 이 설문처럼 초대와 응답을 받는 앱을 기준으로 적었습니다.</p>
+
+    <article class="insight">
+      <h3><span class="no">1</span>첫 응답은 참석 쪽으로 쏠려 있다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>참석 1건 / 전체 1건 = 100%, 불참 0건</dd>
+        <dt>앱 반영</dt><dd>참석·불참 선택지를 같은 크기로 보여 주고, 응답 수가 적을 땐 "응답 n건 기준"이라고 함께 표시합니다.</dd>
+      </dl>
+    </article>
+
+    <article class="insight">
+      <h3><span class="no">2</span>응답 1건이 여러 명을 대표한다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>응답 1건 = 참석 예정 4명 (응답 수 1 대 인원 합계 4)</dd>
+        <dt>앱 반영</dt><dd>대시보드에 "응답 수"와 "총 참석 인원"을 따로 집계해 나란히 보여 줍니다.</dd>
+      </dl>
+    </article>
+
+    <article class="insight">
+      <h3><span class="no">3</span>음식은 직접 쓰게 하면 한 칸에 여러 개가 들어온다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>주관식 1건에 3가지(메인, 샐러드, 디저트)가 쉼표로 함께 입력됨</dd>
+        <dt>앱 반영</dt><dd>음식 항목을 체크박스(메인·샐러드·디저트·음료·기타)로 받아 자동으로 집계합니다.</dd>
+      </dl>
+    </article>
+
+    <article class="insight">
+      <h3><span class="no">4</span>아직 아무도 가져오지 않는 항목이 있다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>메인 1건, 샐러드 1건, 디저트 1건, 음료 0건 (음료 응답 없음)</dd>
+        <dt>앱 반영</dt><dd>응답 화면에 "아직 아무도 안 가져오는 항목: 음료"를 띄워 겹치지 않게 유도합니다.</dd>
+      </dl>
+    </article>
+
+    <article class="insight">
+      <h3><span class="no">5</span>이메일 입력은 오타가 나기 쉽다</h3>
+      <dl>
+        <dt>근거 숫자</dt><dd>이메일 1건 중 1건이 도메인 끝이 ".cim"으로 끝나 오타로 보임 (오류 의심 100%)</dd>
+        <dt>앱 반영</dt><dd>이메일 형식을 입력 즉시 검사하고, "naver.com으로 바꿀까요?" 같은 수정 제안을 보여 줍니다.</dd>
+      </dl>
+    </article>
   </section>
 
   <details>
