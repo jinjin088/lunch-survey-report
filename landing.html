@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>귤이와 제주 오름 · 오늘 어디 갈까?</title>
+<meta name="description" content="네 가지만 답하면 제주 오름 25곳 중에서 오늘 갈 만한 곳을 골라 주는 앱, 귤이.">
+<style>
+  :root { --sea:#1a64c2; --sea-soft:#e4eefb; --citrus:#c94a12; --citrus-soft:#fdeee6; --ink:#14263f; --ink-2:#5a6679; --fog:#f4f7fb; --line:#dbe3ee; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; color: var(--ink); background: #fff; line-height: 1.7; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 56px 0; }
+  h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.25; margin: 0 0 14px; }
+  h2 { font-size: clamp(22px, 4vw, 28px); margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .hero { background: linear-gradient(#e4eefb, #fff); padding: 48px 0 40px; }
+  .hero .wrap { display: grid; gap: 28px; align-items: center; }
+  @media (min-width: 760px) { .hero .wrap { grid-template-columns: 1.1fr 1fr; } }
+  .tag { display: inline-block; background: var(--citrus-soft); color: var(--citrus); font-weight: 700; font-size: 14px; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+  .lead { font-size: 18px; color: var(--ink-2); }
+  .btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 17px; padding: 14px 24px; border-radius: 12px; }
+  .btn.primary { background: var(--citrus); color: #fff; }
+  .btn.ghost { border: 2px solid var(--sea); color: var(--sea); margin-left: 8px; }
+  .hero img { width: 100%; border-radius: 18px; display: block; box-shadow: 0 10px 30px rgba(26,100,194,.18); }
+  .cap { font-size: 12px; color: var(--ink-2); text-align: right; margin-top: 4px; }
+  .steps, .feats { display: grid; gap: 14px; margin-top: 20px; }
+  @media (min-width: 760px) { .steps { grid-template-columns: repeat(4, 1fr); } .feats { grid-template-columns: repeat(3, 1fr); } }
+  .box { background: var(--fog); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .box b.n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sea); color: #fff; margin-bottom: 8px; }
+  .box h3 { margin: 0 0 4px; font-size: 17px; }
+  .box p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .alt { background: var(--fog); }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+  @media (min-width: 760px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
+  .gallery figure { margin: 0; }
+  .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
+  .gallery figcaption { font-size: 14px; font-weight: 700; margin-top: 4px; }
+  .note { background: var(--citrus-soft); border-radius: 14px; padding: 16px 18px; color: var(--ink); }
+  .cta { text-align: center; }
+  footer { padding: 28px 0; text-align: center; color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">제주 오름 도우미 · 귤이</span>
+      <h1>오늘 어디 갈까?<br>귤이가 골라 줄게.</h1>
+      <p class="lead">네 가지만 답하면 제주 오름 25곳 중에서 오늘 갈 만한 곳을 골라 줘. 얼마나 걷는지, 어떤 풍경인지, 왜 골랐는지까지 한눈에 보여 줘.</p>
+      <a class="btn primary" href="index.html">앱 열어 보기</a><a class="btn ghost" href="#how">어떻게 쓰는지 볼래</a>
+    </div>
+    <div><img src="images/seongsan-ilchulbong.png" alt="바다 위에 솟은 성산일출봉 일러스트"><div class="cap">AI로 만든 이미지</div></div>
+  </div>
+</header>
+
+<section id="how"><div class="wrap">
+  <h2>이렇게 써</h2>
+  <p>질문 네 개에 눌러서 답하면 끝이야. 글을 쓸 필요가 없어.</p>
+  <div class="steps">
+    <div class="box"><b class="n">1</b><h3>누구와 가?</h3><p>혼자, 커플, 가족, 친구 중에 골라.</p></div>
+    <div class="box"><b class="n">2</b><h3>컨디션은?</h3><p>좀 피곤해, 보통이야, 아주 좋아.</p></div>
+    <div class="box"><b class="n">3</b><h3>시간은?</h3><p>1시간 안, 반나절, 하루 종일.</p></div>
+    <div class="box"><b class="n">4</b><h3>어떤 풍경?</h3><p>일출, 노을, 억새, 숲길, 바다 전망.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>추천 카드에는 이런 게 들어 있어</h2>
+  <div class="feats">
+    <div class="box"><h3>걷는 시간과 난이도</h3><p>정상까지 몇 분인지 숫자를 크게 보여 줘. 난이도도 같이 적어 둬.</p></div>
+    <div class="box"><h3>왜 골랐는지</h3><p>내가 고른 답 중에 어떤 게 맞았는지 이유를 말해 줘.</p></div>
+    <div class="box"><h3>다시 고르기, 보내기</h3><p>마음에 안 들면 다시 추천 받고, 마음에 들면 친구에게 보낼 글로 복사해.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>이런 오름이 있어</h2>
+  <p>지금은 제주 오름 25곳이 들어 있어. 아래는 그중 4곳이야.</p>
+  <div class="gallery">
+    <figure><img src="images/saebyeol-oreum.png" alt="새별오름 일러스트" loading="lazy"><figcaption>새별오름</figcaption></figure>
+    <figure><img src="images/darangswi-oreum.png" alt="다랑쉬오름 일러스트" loading="lazy"><figcaption>다랑쉬오름</figcaption></figure>
+    <figure><img src="images/yongnuni-oreum.png" alt="용눈이오름 일러스트" loading="lazy"><figcaption>용눈이오름</figcaption></figure>
+    <figure><img src="images/seongsan-ilchulbong.png" alt="성산일출봉 일러스트" loading="lazy"><figcaption>성산일출봉</figcaption></figure>
+  </div>
+  <div class="cap">그림은 모두 AI로 만든 이미지야. 실제 모습과 다를 수 있어.</div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>알아 두면 좋은 것</h2>
+  <div class="note">
+    <p><b>정보가 확실하지 않은 곳은 "정보 확인 중"이라고 적어 둬.</b> 가기 전에 공식 안내를 꼭 확인해 줘.</p>
+    <p><b>AI 추천은 아직 연결 전이야.</b> 지금은 점수 규칙으로 고른 추천이 나와. 날씨와 길 상태는 출발 전에 직접 확인해 줘.</p>
+  </div>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2>오늘 갈 오름, 지금 골라 볼래?</h2>
+  <a class="btn primary" href="index.html">내 취향으로 골라 보기</a>
+</div></section>
+<footer>귤이와 제주 오름 · 오름 정보는 앱 안의 목록 기준이야</footer>
+</body>
+</html>
