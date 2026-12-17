@@ -92,6 +92,16 @@
   .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; white-space: nowrap; }
   .toast.show { opacity: 1; }
   .foot { font-size: 13px; color: var(--ink-2); text-align: center; margin-top: 12px; line-height: 1.6; }
+  .progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  .progress b { font-size: 15px; color: var(--ink); min-width: 36px; }
+  .progress .bar { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .progress .bar i { display: block; height: 100%; background: var(--citrus); border-radius: 99px; }
+  .opts { display: grid; gap: 10px; margin: 12px 0 8px; }
+  .opt { min-height: 56px; text-align: left; border: 2px solid var(--line); background: var(--white); color: var(--ink); border-radius: 14px; padding: 10px 16px; font-size: 16px; font-weight: 700; }
+  .opt small { display: block; font-weight: 400; font-size: 13.5px; color: var(--ink-2); }
+  .opt[aria-pressed="true"] { border-color: var(--citrus); background: #fff1e8; }
+  .tastenote { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tastenote button { min-height: 44px; background: none; border: 0; color: var(--sea); font-weight: 700; text-decoration: underline; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -220,8 +230,39 @@ const SUMMARY = {
   6: '이름이 아버지를 뜻하는 아부에서 왔다는 말이 있어. 오르기 쉬워서 사철 가볍게 걷기 좋아.',
 };
 
+// 취향 입력: 질문 4개 (한 화면에 하나씩). max는 정상까지 편도 걷는 시간 상한(분)
+const QUESTIONS = [
+  { q: '누구와 가?', key: 'who', opts: [{ t: '혼자' }, { t: '커플' }, { t: '가족' }, { t: '친구' }] },
+  { q: '얼마나 걸을 수 있어?', key: 'walk', opts: [
+    { t: '가볍게', d: '정상까지 15분 안', max: 15 }, { t: '적당히', d: '정상까지 30분 안', max: 30 }, { t: '오래 걸어도 좋아', d: '시간 제한 없이', max: 999 }] },
+  { q: '시간은 얼마나 있어?', key: 'time', opts: [
+    { t: '1시간 안', d: '짧게 다녀올래', max: 25 }, { t: '반나절', d: '2~4시간', max: 60 }, { t: '하루 종일', d: '여유 있어', max: 999 }] },
+  { q: '어떤 풍경을 보고 싶어?', key: 'view', opts: [{ t: '일출' }, { t: '노을' }, { t: '억새' }, { t: '숲길' }, { t: '바다 전망' }] },
+];
+state.taste = null;   // 저장된 취향 { who, walk, time, view }
+state.tasteStep = 0; state.tasteDraft = {};
+const tasteMax = () => state.taste ? Math.min(...['walk', 'time'].map(k => QUESTIONS.find(x => x.key === k).opts.find(o => o.t === state.taste[k]).max)) : 999;
+
+function taste() {
+  const i = state.tasteStep, Q = QUESTIONS[i], last = i === QUESTIONS.length - 1, cur = state.tasteDraft[Q.key];
+  app.innerHTML = `<main class="screen">
+    <button class="back" id="tback">‹ ${i ? '이전 질문' : '처음으로'}</button>
+    <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="${QUESTIONS.length}" aria-valuenow="${i + 1}" aria-label="진행 상황"><b>${i + 1}/${QUESTIONS.length}</b><div class="bar"><i style="width:${(i + 1) / QUESTIONS.length * 100}%"></i></div></div>
+    ${say(i === 0 ? '몇 가지만 물어볼게. 눌러서 고르면 돼.' : '좋아, 다음이야.')}
+    <h2 class="title">${Q.q}</h2>
+    <div class="opts" role="group" aria-label="${Q.q}">${Q.opts.map(o => `<button class="opt" data-opt="${esc(o.t)}" aria-pressed="${cur === o.t}">${esc(o.t)}${o.d ? `<small>${esc(o.d)}</small>` : ''}</button>`).join('')}</div>
+    <div class="cta"><button class="btn primary" id="tnext" ${cur ? '' : 'disabled'}>${last ? '추천 받기' : '다음'}</button></div>
+  </main>`;
+  document.getElementById('tback').onclick = () => { if (i) { state.tasteStep--; taste(); } else go('#/home'); };
+  app.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { state.tasteDraft[Q.key] = b.dataset.opt; taste(); });
+  document.getElementById('tnext').onclick = () => {
+    if (!last) { state.tasteStep++; return taste(); }
+    state.taste = { ...state.tasteDraft }; state.visited = true; go('#/home');
+  };
+}
+
 function list() {
-  let r = O.filter(o => (!state.season || o.bestSeasons.some(s => NOW.keys.includes(s)))
+  let r = O.filter(o => (!state.taste || o.walkMinutes.summitOneWay[1] <= tasteMax()) && (!state.season || o.bestSeasons.some(s => NOW.keys.includes(s)))
     && (!state.rainy || o.walkMinutes.summitOneWay[1] <= RAIN_MAX)
     && (!state.within30 || o.walkMinutes.summitOneWay[1] <= 30)
     && (!state.autumn || o.bestSeasons.includes('가을'))
@@ -247,6 +288,8 @@ function home() {
     <div class="top"><h1>오늘 어디 갈까?</h1><span>귤이가 골라 봤어</span></div>
     ${askRate ? `<div class="banner"><span>다녀왔어? 별점 하나만 남겨 줘.</span><button data-go="#/rate">별점 남기기</button></div>` : ''}
     ${say(msg)}
+    ${state.taste ? `<p class="tastenote"><span>내 취향: ${esc(Object.values(state.taste).join(' · '))}</span><button id="tclear">취향 지우기</button></p>` : ''}
+    <button class="btn ghost" id="totaste" style="margin-bottom:10px">${state.taste ? '취향 다시 고르기' : '내 취향으로 골라 보기'}</button>
     <div class="chips" role="group" aria-label="걸러 보기">
       <button class="chip" data-chip="rainy" aria-pressed="${state.rainy}">비 오는 날엔 짧게</button>
       <button class="chip" data-chip="season" aria-pressed="${state.season}">지금(${NOW.name}) 좋은 곳</button>
@@ -262,6 +305,8 @@ function home() {
     </button>`).join('') : `<div class="empty">조건을 하나씩 꺼 보면 보일 거야.</div>`}
     <p class="foot">오름 6곳 정보 · 높이와 걷는 시간은 대략이에요.</p>
   </main>`;
+  document.getElementById('totaste').onclick = () => { state.tasteStep = 0; state.tasteDraft = { ...(state.taste || {}) }; go('#/taste'); };
+  const tc = document.getElementById('tclear'); if (tc) tc.onclick = () => { state.taste = null; home(); };
   app.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { state.visited = true; state[b.dataset.chip] = !state[b.dataset.chip]; home(); });
 }
 
@@ -352,7 +397,7 @@ function rate() {
 function route() {
   const [, page, arg] = (location.hash || '#/home').split('/');
   if (page !== 'rate') state.stars = 0;
-  ({ detail: () => detail(arg), picked, rate }[page] || home)();
+  ({ detail: () => detail(arg), picked, rate, taste }[page] || home)();
   app.scrollTop = 0; window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) go(t.dataset.go); });
