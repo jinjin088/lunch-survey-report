@@ -66,7 +66,7 @@ function Check-Request($r) {
 # 답 검사: docs/AI연결구조.md 의 형식과 같은 기준
 function Check-Answer($ans, $ids) {
   if ($ans -isnot [System.Collections.IDictionary] -or $ans['picks'] -isnot [System.Collections.IEnumerable]) { return 'picks가 없어요' }
-  $p = @($ans['picks']); if ($p.Count -ne 3) { return 'picks는 3개여야 해요' }
+  $p = @($ans['picks']); if ($p.Count -lt 1 -or $p.Count -gt 3) { return 'picks는 1~3개여야 해요' }
   $seen = @{}
   foreach ($x in $p) {
     if ($x -isnot [System.Collections.IDictionary]) { return 'pick 모양이 이상해요' }

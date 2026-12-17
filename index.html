@@ -739,19 +739,22 @@ function buildAiRequest(a, system) {
 // 답: { picks: [{ id, reason, course } x3] } — 모양이 다르면 쓰지 않고 오류로 처리
 function parseAiAnswer(x) {
   const p = x && x.picks;
-  if (!Array.isArray(p) || p.length !== 3) throw new Error('picks는 3개여야 해요');
+  if (!Array.isArray(p) || p.length < 1 || p.length > 3) throw new Error('picks는 1~3개여야 해요');
   const ids = new Set();
   return p.map(r => {
     const o = r && byId(r.id);
     if (!o) throw new Error('목록에 없는 오름이에요');
     if (ids.has(o.id)) throw new Error('같은 오름이 겹쳤어요');
     ids.add(o.id);
-    if (typeof r.reason !== 'string' || !r.reason.trim() || r.reason.length > 80) throw new Error('reason이 비었거나 너무 길어요');
-    if (typeof r.course !== 'string' || !r.course.trim() || r.course.length > 200) throw new Error('course가 비었거나 너무 길어요');
+    if (typeof r.reason !== 'string' || !r.reason.trim() || r.reason.length > 130) throw new Error('reason이 비었거나 너무 길어요');
+    if (typeof r.course !== 'string' || !r.course.trim() || r.course.length > 260) throw new Error('course가 비었거나 너무 길어요');
+    // 제목·꿀팁은 있으면 보여 주고, 없거나 너무 길면 빼고 보여 줌 (답 전체를 버리지 않음)
+    const title = typeof r.title === 'string' && r.title.trim() && r.title.length <= 40 ? r.title.trim() : '';
+    const tip = typeof r.tip === 'string' && r.tip.trim() && r.tip.length <= 70 ? r.tip.trim() : '';
     // 이유·코스가 목록에 없는 계절을 좋다고 말하면 쓰지 않음 (싫다·아니라는 말이 같이 있으면 통과)
-    const txt = r.reason + ' ' + r.course, own = o.bestSeasons.join('');
+    const txt = title + ' ' + r.reason + ' ' + r.course + ' ' + tip, own = o.bestSeasons.join('');
     if (!/아니|않|피[해하]|어려|별로|철이/.test(txt) && ['봄', '여름', '가을', '겨울'].some(s => txt.includes(s) && !own.includes(s))) throw new Error('목록에 없는 계절을 말했어요');
-    return { o, reason: r.reason.trim(), course: r.course.trim() };
+    return { o, title, reason: r.reason.trim(), course: r.course.trim(), tip };
   });
 }
 async function askAi(a) {
@@ -777,8 +780,8 @@ function result() {
     </button>`).join('');
   const s = state.ai.status;
   const aiCards = s === 'done' ? state.ai.picks.map((r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
-      <h3>${i + 1}. ${esc(r.o.name)}</h3><div class="loc">${esc(shortLoc(r.o))} · AI 추천</div>${time(r.o)}
-      <p class="why"><b>왜 추천했냐면</b> ${esc(r.reason)}</p><p class="why"><b>코스</b> ${esc(r.course)}</p>
+      <h3>${i + 1}. ${esc(r.o.name)}</h3>${r.title ? `<p class="why"><b>${esc(r.title)}</b></p>` : ''}<div class="loc">${esc(shortLoc(r.o))} · AI 추천</div>${time(r.o)}
+      <p class="why"><b>왜 추천했냐면</b> ${esc(r.reason)}</p><p class="why"><b>코스</b> ${esc(r.course)}</p>${r.tip ? `<p class="why"><b>꿀팁</b> ${esc(r.tip)}</p>` : ''}
       <div class="meta"><span>${r.o.needsCheck ? '정보 확인 중 · ' : ''}${r.o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>
     </button>`).join('') : '';
   const aiNote = !aiReady() ? 'AI는 아직 연결 안 함이야. 지금은 규칙 추천을 보여 주고 있어.'
