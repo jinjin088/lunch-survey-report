@@ -746,8 +746,11 @@ function parseAiAnswer(x) {
     if (!o) throw new Error('목록에 없는 오름이에요');
     if (ids.has(o.id)) throw new Error('같은 오름이 겹쳤어요');
     ids.add(o.id);
-    if (typeof r.reason !== 'string' || !r.reason.trim() || r.reason.length > 120) throw new Error('reason이 비었거나 너무 길어요');
-    if (typeof r.course !== 'string' || !r.course.trim() || r.course.length > 400) throw new Error('course가 비었거나 너무 길어요');
+    if (typeof r.reason !== 'string' || !r.reason.trim() || r.reason.length > 80) throw new Error('reason이 비었거나 너무 길어요');
+    if (typeof r.course !== 'string' || !r.course.trim() || r.course.length > 200) throw new Error('course가 비었거나 너무 길어요');
+    // 이유·코스가 목록에 없는 계절을 좋다고 말하면 쓰지 않음 (싫다·아니라는 말이 같이 있으면 통과)
+    const txt = r.reason + ' ' + r.course, own = o.bestSeasons.join('');
+    if (!/아니|않|피[해하]|어려|별로|철이/.test(txt) && ['봄', '여름', '가을', '겨울'].some(s => txt.includes(s) && !own.includes(s))) throw new Error('목록에 없는 계절을 말했어요');
     return { o, reason: r.reason.trim(), course: r.course.trim() };
   });
 }
