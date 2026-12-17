@@ -52,6 +52,12 @@
   .card .big { display: flex; align-items: baseline; gap: 6px; }
   .card .big b { font-size: 28px; color: var(--sea); line-height: 1; }
   .card .big span { font-size: 13px; color: var(--ink-2); }
+  /* 오름 그림: 이미지가 없거나 못 불러오면 콘셉트 색(바다 파랑 + 귤 포인트) 기본 그림이 보임. 'AI로 만든 이미지' 표시는 실제 그림이 있을 때만 */
+  .pic { margin-bottom: 10px; }
+  .pic .thumb { border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--sea-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='160' height='90' fill='%23e4eefb'/%3E%3Ccircle cx='121' cy='24' r='8' fill='%23c94a12' opacity='.85'/%3E%3Cpath d='M0 60 Q30 38 60 54 T120 50 T160 56 V90 H0Z' fill='%236f9fd8'/%3E%3Cpath d='M0 72 Q40 52 80 68 T160 66 V90 H0Z' fill='%231a64c2' opacity='.85'/%3E%3C/svg%3E") center / cover no-repeat; }
+  .pic .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
+  .pic .cap { margin-top: 3px; font-size: 11px; color: var(--ink-2); text-align: right; }
+  .pic.noimg .cap { display: none; }
   .card .meta { margin-top: 6px; font-size: 13px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
   .card .more { color: var(--sea); font-weight: 700; white-space: nowrap; }
   .mine { color: var(--citrus); font-weight: 700; }
@@ -135,6 +141,7 @@ const DATA = {
       "needsCheck": ["difficulty", "rainOk"],
       "needsCheckLevel": "보통",
       "name": "성산일출봉",
+      "image": "images/seongsan-ilchulbong.png",
       "location": "제주 서귀포시 성산읍 성산리",
       "region": "동",
       "elevationM": 180,
@@ -156,6 +163,7 @@ const DATA = {
       "needsCheck": ["difficulty", "rainOk"],
       "needsCheckLevel": "보통",
       "name": "새별오름",
+      "image": "images/saebyeol-oreum.png",
       "location": "제주 제주시 애월읍 봉성리",
       "region": "서",
       "elevationM": 519,
@@ -178,6 +186,7 @@ const DATA = {
       "needsCheckLevel": "높음",
       "needsCheckReason": "한 바퀴 시간이 [20, 20]으로 최소와 최대가 같아 다시 확인해야 합니다.",
       "name": "다랑쉬오름",
+      "image": "images/darangswi-oreum.png",
       "location": "제주 제주시 구좌읍 세화리",
       "region": "동",
       "elevationM": 382,
@@ -199,6 +208,7 @@ const DATA = {
       "needsCheck": ["difficulty", "rainOk"],
       "needsCheckLevel": "보통",
       "name": "용눈이오름",
+      "image": "images/yongnuni-oreum.png",
       "location": "제주 제주시 구좌읍 종달리",
       "region": "동",
       "elevationM": 248,
@@ -773,14 +783,15 @@ function result() {
   if (!state.taste) return go('#/taste');
   const max = POINTS.who + POINTS.walk + POINTS.time + POINTS.viewMain + POINTS.fill + POINTS.season, rules = recommend(state.taste);
   const time = o => `<div class="big"><b>${range(walkOf(o))}</b><span>${o.walkMinutes.summitOneWay ? '정상까지 걸어서' : '한 바퀴 걸어서'}</span></div>`;
+  const pic = o => `<div class="pic${o.image ? '' : ' noimg'}"><div class="thumb">${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.name)} 그림" loading="lazy" onerror="this.parentNode.parentNode.classList.add('noimg');this.remove()">` : ''}</div><div class="cap">AI로 만든 이미지</div></div>`;
   const ruleCards = rules.map((r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
-      <h3>${i + 1}. ${esc(r.o.name)}</h3><div class="loc">${esc(shortLoc(r.o))} · 맞는 점수 ${r.score}/${max}</div>${time(r.o)}
+      ${pic(r.o)}<h3>${i + 1}. ${esc(r.o.name)}</h3><div class="loc">${esc(shortLoc(r.o))} · 맞는 점수 ${r.score}/${max}</div>${time(r.o)}
       <p class="why"><b>왜 추천했냐면</b> ${r.why.length ? esc(r.why.join(', ')) + ' 골랐어.' : '딱 맞는 조건은 없지만 가장 가까운 곳이야.'}</p>
       <div class="meta"><span>${r.o.needsCheck ? '정보 확인 중 · ' : ''}${r.o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>
     </button>`).join('');
   const s = state.ai.status;
   const aiCards = s === 'done' ? state.ai.picks.map((r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
-      <h3>${i + 1}. ${esc(r.o.name)}</h3>${r.title ? `<p class="why"><b>${esc(r.title)}</b></p>` : ''}<div class="loc">${esc(shortLoc(r.o))} · AI 추천</div>${time(r.o)}
+      ${pic(r.o)}<h3>${i + 1}. ${esc(r.o.name)}</h3>${r.title ? `<p class="why"><b>${esc(r.title)}</b></p>` : ''}<div class="loc">${esc(shortLoc(r.o))} · AI 추천</div>${time(r.o)}
       <p class="why"><b>왜 추천했냐면</b> ${esc(r.reason)}</p><p class="why"><b>코스</b> ${esc(r.course)}</p>${r.tip ? `<p class="why"><b>꿀팁</b> ${esc(r.tip)}</p>` : ''}
       <div class="meta"><span>${r.o.needsCheck ? '정보 확인 중 · ' : ''}${r.o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>
     </button>`).join('') : '';
