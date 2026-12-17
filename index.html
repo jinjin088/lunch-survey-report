@@ -53,6 +53,21 @@
   .card .big b { font-size: 28px; color: var(--sea); line-height: 1; }
   .card .big span { font-size: 13px; color: var(--ink-2); }
   /* 오름 그림: 이미지가 없거나 못 불러오면 콘셉트 색(바다 파랑 + 귤 포인트) 기본 그림이 보임. 'AI로 만든 이미지' 표시는 실제 그림이 있을 때만 */
+  /* 추천 결과 화면 */
+  .lv { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sea-soft); color: var(--sea); margin-left: auto; white-space: nowrap; align-self: center; }
+  .lv.lv-어려움 { background: var(--citrus-soft); color: var(--citrus); }
+  .card .big { flex-wrap: wrap; }
+  .loader { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 0 28px; }
+  .loader > svg:first-child { width: 72px; height: 72px; animation: bob 1s ease-in-out infinite; }
+  .loader .waves { width: 120px; height: 24px; animation: slide 1.6s linear infinite; }
+  .loader p { margin: 6px 0 0; font-weight: 700; color: var(--ink); }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+  @keyframes slide { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+  @media (prefers-reduced-motion: reduce) { .loader > svg:first-child, .loader .waves { animation: none; } }
+  .empty { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+  .empty svg { display: block; width: 100%; aspect-ratio: 16 / 9; }
+  .empty p { margin: 0; padding: 12px 14px; line-height: 1.8; font-size: 14.5px; }
+  .cta .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .pic { margin-bottom: 10px; }
   .pic .thumb { border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--sea-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='160' height='90' fill='%23e4eefb'/%3E%3Ccircle cx='121' cy='24' r='8' fill='%23c94a12' opacity='.85'/%3E%3Cpath d='M0 60 Q30 38 60 54 T120 50 T160 56 V90 H0Z' fill='%236f9fd8'/%3E%3Cpath d='M0 72 Q40 52 80 68 T160 66 V90 H0Z' fill='%231a64c2' opacity='.85'/%3E%3C/svg%3E") center / cover no-repeat; }
   .pic .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
@@ -707,7 +722,7 @@ function taste() {
   app.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { state.tasteDraft[Q.key] = b.dataset.opt; taste(); });
   document.getElementById('tnext').onclick = () => {
     if (!last) { state.tasteStep++; return taste(); }
-    state.taste = { ...state.tasteDraft }; state.visited = true; state.ai = { status: 'idle', picks: [], showRule: false }; go('#/result');
+    state.taste = { ...state.tasteDraft }; state.visited = true; state.more = 0; state.picking = false; state.ai = { status: 'idle', picks: [], showRule: false }; go('#/result');
   };
 }
 
@@ -729,7 +744,7 @@ function rankAll(a) {
     const lim = Math.min(w.max, t.max), need = lim >= 999 ? FILL_UNLIMITED : lim / 2;
     if (okWalk && okTime && mins >= need) { score += POINTS.fill; why.push('걷는 맛이 있어서'); }
     if (o.bestSeasons.some(s => NOW.keys.includes(s))) { score += POINTS.season; why.push(`지금 ${NOW.name}에 가기 좋아서`); }
-    return { o, score, why, hi: o.needsCheckLevel === '높음' ? 1 : 0 };
+    return { o, score, why, fit: okWalk && okTime, hi: o.needsCheckLevel === '높음' ? 1 : 0 };
   }).sort((x, y) => y.score - x.score || x.hi - y.hi || walkOf(x.o)[1] - walkOf(y.o)[1] || x.o.id - y.o.id);
 }
 const recommend = a => rankAll(a).slice(0, 3);
@@ -779,46 +794,112 @@ async function askAi(a) {
   } finally { clearTimeout(timer); }
 }
 
+// ── 추천 결과: 로딩 → 카드(그림·이름·이유·시간·난이도) → 다시 추천/취향 바꾸기/복사, 맞는 곳이 없으면 빈 화면 ──
+const pic = o => `<div class="pic${o.image ? '' : ' noimg'}"><div class="thumb">${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.name)} 그림" loading="lazy" onerror="this.parentNode.parentNode.classList.add('noimg');this.remove()">` : ''}</div><div class="cap">AI로 만든 이미지</div></div>`;
+const diffChip = o => `<em class="lv lv-${esc(o.difficulty)}">난이도 ${esc(o.difficulty)}</em>`;
+const loaderView = msg => `<div class="loader" role="status" aria-live="polite">${AVATAR}
+  <svg class="waves" viewBox="0 0 120 24" aria-hidden="true"><path d="M0 14 Q15 4 30 14 T60 14 T90 14 T120 14" fill="none" stroke="#1a64c2" stroke-width="3" stroke-linecap="round"/><path d="M0 21 Q15 12 30 21 T60 21 T90 21 T120 21" fill="none" stroke="#6f9fd8" stroke-width="3" stroke-linecap="round"/></svg>
+  <p>${msg}</p></div>`;
+async function copyToClipboard(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch (e) { return false; }
+}
+// 친구에게 보낼 글: 화면에 보이는 추천 그대로
+function shareText(items) {
+  const lines = [`제주 오름 ${items.length}곳 골라 봤어. 같이 갈래?`, ''];
+  items.forEach((it, i) => {
+    const o = it.o;
+    lines.push(`${i + 1}. ${o.name} (${shortLoc(o)})`, `   ${o.walkMinutes.summitOneWay ? '정상까지' : '한 바퀴'} ${range(walkOf(o))} · 난이도 ${o.difficulty}`, `   ${it.text}`, '');
+  });
+  lines.push('날씨랑 길 상태는 가기 전에 꼭 확인하자.');
+  return lines.join('\n');
+}
+
 function result() {
   if (!state.taste) return go('#/taste');
-  const max = POINTS.who + POINTS.walk + POINTS.time + POINTS.viewMain + POINTS.fill + POINTS.season, rules = recommend(state.taste);
-  const time = o => `<div class="big"><b>${range(walkOf(o))}</b><span>${o.walkMinutes.summitOneWay ? '정상까지 걸어서' : '한 바퀴 걸어서'}</span></div>`;
-  const pic = o => `<div class="pic${o.image ? '' : ' noimg'}"><div class="thumb">${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.name)} 그림" loading="lazy" onerror="this.parentNode.parentNode.classList.add('noimg');this.remove()">` : ''}</div><div class="cap">AI로 만든 이미지</div></div>`;
-  const ruleCards = rules.map((r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
+  const max = POINTS.who + POINTS.walk + POINTS.time + POINTS.viewMain + POINTS.fill + POINTS.season;
+  const all = rankAll(state.taste), fit = all.filter(r => r.fit), s = state.ai.status;
+  const editTaste = () => { state.tasteStep = 0; state.tasteDraft = { ...state.taste }; go('#/taste'); };
+  const time = o => `<div class="big"><b>${range(walkOf(o))}</b><span>${o.walkMinutes.summitOneWay ? '정상까지 걸어서' : '한 바퀴 걸어서'}</span>${diffChip(o)}</div>`;
+  const meta = o => `<div class="meta"><span>${o.needsCheck ? '정보 확인 중 · ' : ''}${o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>`;
+  const ruleCard = (r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
       ${pic(r.o)}<h3>${i + 1}. ${esc(r.o.name)}</h3><div class="loc">${esc(shortLoc(r.o))} · 맞는 점수 ${r.score}/${max}</div>${time(r.o)}
       <p class="why"><b>왜 추천했냐면</b> ${r.why.length ? esc(r.why.join(', ')) + ' 골랐어.' : '딱 맞는 조건은 없지만 가장 가까운 곳이야.'}</p>
-      <div class="meta"><span>${r.o.needsCheck ? '정보 확인 중 · ' : ''}${r.o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>
-    </button>`).join('');
-  const s = state.ai.status;
+      ${meta(r.o)}
+    </button>`;
+
+  // 맞는 오름이 하나도 없을 때
+  if (!fit.length) {
+    app.innerHTML = `<main class="screen">
+      <button class="back" data-go="#/home">‹ 처음으로</button>
+      <h2 class="title">딱 맞는 오름이 없어</h2>
+      ${say('컨디션이랑 시간을 모두 맞추면 갈 만한 곳이 없네. 한쪽만 조금 넉넉하게 바꿔 보자.')}
+      <div class="empty"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e4eefb"/><circle cx="121" cy="24" r="8" fill="#c94a12" opacity=".85"/><path d="M0 60 Q30 38 60 54 T120 50 T160 56 V90 H0Z" fill="#6f9fd8"/><path d="M0 72 Q40 52 80 68 T160 66 V90 H0Z" fill="#1a64c2" opacity=".85"/></svg>
+        <p><b>이렇게 해 보면 좋아</b><br>· 컨디션을 한 단계 올려 보기<br>· 시간을 더 길게 잡아 보기</p></div>
+      <h3 class="sech">그래도 가장 가까운 곳</h3>${all.slice(0, 3).map(ruleCard).join('')}
+      <div class="cta"><button class="btn primary" id="retaste">취향 바꾸기</button><button class="btn ghost" data-go="#/home">전체 오름 보기</button></div>
+    </main>`;
+    document.getElementById('retaste').onclick = editTaste;
+    return;
+  }
+
+  const n = Math.min(3, fit.length), start = (state.more || 0) % fit.length;
+  const rules = Array.from({ length: n }, (_, i) => fit[(start + i) % fit.length]);
+  const busy = state.picking || s === 'loading';
   const aiCards = s === 'done' ? state.ai.picks.map((r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
       ${pic(r.o)}<h3>${i + 1}. ${esc(r.o.name)}</h3>${r.title ? `<p class="why"><b>${esc(r.title)}</b></p>` : ''}<div class="loc">${esc(shortLoc(r.o))} · AI 추천</div>${time(r.o)}
       <p class="why"><b>왜 추천했냐면</b> ${esc(r.reason)}</p><p class="why"><b>코스</b> ${esc(r.course)}</p>${r.tip ? `<p class="why"><b>꿀팁</b> ${esc(r.tip)}</p>` : ''}
-      <div class="meta"><span>${r.o.needsCheck ? '정보 확인 중 · ' : ''}${r.o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>
+      ${meta(r.o)}
     </button>`).join('') : '';
   const aiNote = !aiReady() ? 'AI는 아직 연결 안 함이야. 지금은 규칙 추천을 보여 주고 있어.'
     : s === 'loading' ? '추천을 고르는 중…'
     : s === 'fail' ? 'AI가 답을 못 줬어. 규칙 추천을 대신 보여 줄게.'
     : s === 'done' ? 'AI가 골라 준 3곳이야. 정보는 앱에 있는 오름 목록 안에서만 골랐어.'
     : '규칙 추천 말고 AI에게도 물어볼 수 있어.';
+  const shown = s === 'done' ? state.ai.picks.length : rules.length;
+  const body = busy ? loaderView(s === 'loading' ? '귤이가 AI랑 같이 오름을 고르는 중이야…' : '귤이가 오름을 다시 고르는 중이야…')
+    : s === 'done' ? `<h3 class="sech">AI 추천</h3>${aiCards}<details class="story" ${state.ai.showRule ? 'open' : ''}><summary>규칙 추천도 볼래?</summary>${rules.map(ruleCard).join('')}</details>`
+    : `<h3 class="sech">규칙 추천</h3>${rules.map(ruleCard).join('')}`;
   app.innerHTML = `<main class="screen">
     <button class="back" data-go="#/taste">‹ 취향 다시 고르기</button>
-    <h2 class="title">이 3곳을 골라 봤어</h2>
+    <h2 class="title">이 ${shown}곳을 골라 봤어</h2>
     ${say(`내 취향: ${esc(Object.values(state.taste).join(' · '))}. 맞는 조건이 많은 순서야.`)}
     <div class="aibox" aria-live="polite"><p><b>AI 추천</b> ${aiNote}</p>
-      <button class="btn ghost" id="askai" ${aiReady() && s !== 'loading' ? '' : 'disabled'}>${s === 'loading' ? '기다리는 중…' : s === 'done' ? 'AI에게 다시 물어보기' : 'AI에게 물어보기'}</button></div>
-    ${s === 'done' ? `<h3 class="sech">AI 추천</h3>${aiCards}<details class="story" ${state.ai.showRule ? 'open' : ''}><summary>규칙 추천도 볼래?</summary>${ruleCards}</details>`
-      : `<h3 class="sech">규칙 추천</h3>${ruleCards}`}
+      <button class="btn ghost" id="askai" ${aiReady() && !busy ? '' : 'disabled'}>${s === 'loading' ? '기다리는 중…' : s === 'done' ? 'AI에게 다시 물어보기' : 'AI에게 물어보기'}</button></div>
+    ${body}
     <p class="foot">규칙 추천의 점수는 docs/추천규칙.md에 있어요. 날씨와 길 상태는 출발 전에 꼭 확인해 줘.</p>
-    <div class="cta"><button class="btn ghost" data-go="#/home">전체 오름 보기</button></div>
+    <div class="cta">
+      <button class="btn primary" id="copyres" ${busy ? 'disabled' : ''}>결과 복사하기</button>
+      <div class="pair"><button class="btn ghost" id="again" ${busy ? 'disabled' : ''}>다시 추천 받기</button><button class="btn ghost" id="retaste">취향 바꾸기</button></div>
+      <button class="btn text" data-go="#/home">전체 오름 보기</button>
+    </div>
   </main>`;
-  const b = document.getElementById('askai');
-  if (b) b.onclick = async () => {
+
+  const runAi = async () => {
     state.ai.status = 'loading'; result();
     try { state.ai.picks = await askAi(state.taste); state.ai.status = 'done'; }
     catch (e) { console.warn('AI 추천 실패:', e.message); state.ai.status = 'fail'; }
     if (location.hash === '#/result') result();
   };
+  const b = document.getElementById('askai');
+  if (b) b.onclick = runAi;
+  document.getElementById('retaste').onclick = editTaste;
+  document.getElementById('again').onclick = () => {
+    if (aiReady() && s === 'done') return runAi();      // AI 추천을 보고 있으면 AI에게 다시 물어봄
+    state.picking = true; result();
+    setTimeout(() => {                                    // 규칙 추천은 다음 순서의 곳으로 (같은 결과 반복 방지)
+      state.picking = false; state.more = (state.more || 0) + 3; state.ai = { status: 'idle', picks: [], showRule: false };
+      if (location.hash === '#/result') result();
+    }, 900);
+  };
+  document.getElementById('copyres').onclick = async () => {
+    const items = s === 'done' ? state.ai.picks.map(r => ({ o: r.o, text: r.reason }))
+      : rules.map(r => { const w = r.why.filter(x => !/정상까지|한 바퀴/.test(x)).sort((a, b) => /풍경|가기 좋아서/.test(b) - /풍경|가기 좋아서/.test(a)).slice(0, 2);   // 시간·난이도는 윗줄에 이미 있어서 뺌, 풍경·계절 이유를 앞으로
+        return { o: r.o, text: w.length ? w.join(', ') + ' 골랐어.' : '걷기 알맞은 길이라서 골랐어.' }; });
+    toast(await copyToClipboard(shareText(items)) ? '복사했어. 친구한테 붙여 넣어서 보내 봐.' : '복사가 안 됐어. 다시 눌러 줘.');
+  };
 }
+
 
 function list() {
   let r = O.filter(o => (!state.taste || walkOf(o)[1] <= tasteMax()) && (!state.season || o.bestSeasons.some(s => NOW.keys.includes(s)))
