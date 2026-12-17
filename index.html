@@ -100,6 +100,9 @@
   .opt { min-height: 56px; text-align: left; border: 2px solid var(--line); background: var(--white); color: var(--ink); border-radius: 14px; padding: 10px 16px; font-size: 16px; font-weight: 700; }
   .opt small { display: block; font-weight: 400; font-size: 13.5px; color: var(--ink-2); }
   .opt[aria-pressed="true"] { border-color: var(--citrus); background: #fff1e8; }
+  .aibox { background: var(--sea-soft); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; }
+  .aibox p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.6; }
+  .sech { font-size: 16px; margin: 14px 0 8px; }
   .why { margin: 8px 0 0; font-size: 14.5px; line-height: 1.6; text-align: left; color: var(--ink); }
   .why b { color: var(--citrus); }
   .tastenote { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -110,6 +113,7 @@
 <div class="app" id="app"></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="config.js"></script>
 <script>
 const DATA = {
   "title": "제주 오름 25곳 데이터",
@@ -693,7 +697,7 @@ function taste() {
   app.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { state.tasteDraft[Q.key] = b.dataset.opt; taste(); });
   document.getElementById('tnext').onclick = () => {
     if (!last) { state.tasteStep++; return taste(); }
-    state.taste = { ...state.tasteDraft }; state.visited = true; go('#/result');
+    state.taste = { ...state.tasteDraft }; state.visited = true; state.ai = { status: 'idle', picks: [], showRule: false }; go('#/result');
   };
 }
 
@@ -720,22 +724,83 @@ function rankAll(a) {
 }
 const recommend = a => rankAll(a).slice(0, 3);
 
+// ── AI 추천 (설정은 config.js, 고정 지시는 prompts/system-prompt.md, 구조는 docs/AI연결구조.md) ──
+const AI = Object.assign({ enabled: false, endpoint: '', model: '', timeoutMs: 15000, systemPromptPath: 'prompts/system-prompt.md' }, window.AI_CONFIG || {});
+const aiReady = () => AI.enabled === true && /^https?:\/\//.test(AI.endpoint);
+state.ai = { status: 'idle', picks: [], showRule: false };
+
+// 요청: AI에 보낼 내용 (고정 지시는 system, 매번 달라지는 내용은 input)
+function buildAiRequest(a, system) {
+  return { model: AI.model, system, input: {
+    taste: a, today: { month: M, season: NOW.name },
+    oreums: O.map(o => ({ id: o.id, name: o.name, region: o.region, walkMinutes: o.walkMinutes, difficulty: o.difficulty, companions: o.companions,
+      moodTags: o.moodTags, bestSeasons: o.bestSeasons, rainOk: o.rainOk, summary: o.summary, needsCheck: o.needsCheckLevel || null })) } };
+}
+// 답: { picks: [{ id, reason, course } x3] } — 모양이 다르면 쓰지 않고 오류로 처리
+function parseAiAnswer(x) {
+  const p = x && x.picks;
+  if (!Array.isArray(p) || p.length !== 3) throw new Error('picks는 3개여야 해요');
+  const ids = new Set();
+  return p.map(r => {
+    const o = r && byId(r.id);
+    if (!o) throw new Error('목록에 없는 오름이에요');
+    if (ids.has(o.id)) throw new Error('같은 오름이 겹쳤어요');
+    ids.add(o.id);
+    if (typeof r.reason !== 'string' || !r.reason.trim() || r.reason.length > 120) throw new Error('reason이 비었거나 너무 길어요');
+    if (typeof r.course !== 'string' || !r.course.trim() || r.course.length > 400) throw new Error('course가 비었거나 너무 길어요');
+    return { o, reason: r.reason.trim(), course: r.course.trim() };
+  });
+}
+async function askAi(a) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), AI.timeoutMs);
+  try {
+    const sp = await fetch(AI.systemPromptPath, { signal: ctl.signal });
+    if (!sp.ok) throw new Error('고정 지시 파일을 못 읽었어요');
+    const system = await sp.text();
+    const res = await fetch(AI.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildAiRequest(a, system)), signal: ctl.signal });
+    if (!res.ok) throw new Error('서버 응답 ' + res.status);
+    return parseAiAnswer(await res.json());
+  } finally { clearTimeout(timer); }
+}
+
 function result() {
   if (!state.taste) return go('#/taste');
-  const max = POINTS.who + POINTS.walk + POINTS.time + POINTS.viewMain + POINTS.fill + POINTS.season, recs = recommend(state.taste);
+  const max = POINTS.who + POINTS.walk + POINTS.time + POINTS.viewMain + POINTS.fill + POINTS.season, rules = recommend(state.taste);
+  const time = o => `<div class="big"><b>${range(walkOf(o))}</b><span>${o.walkMinutes.summitOneWay ? '정상까지 걸어서' : '한 바퀴 걸어서'}</span></div>`;
+  const ruleCards = rules.map((r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
+      <h3>${i + 1}. ${esc(r.o.name)}</h3><div class="loc">${esc(shortLoc(r.o))} · 맞는 점수 ${r.score}/${max}</div>${time(r.o)}
+      <p class="why"><b>왜 추천했냐면</b> ${r.why.length ? esc(r.why.join(', ')) + ' 골랐어.' : '딱 맞는 조건은 없지만 가장 가까운 곳이야.'}</p>
+      <div class="meta"><span>${r.o.needsCheck ? '정보 확인 중 · ' : ''}${r.o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>
+    </button>`).join('');
+  const s = state.ai.status;
+  const aiCards = s === 'done' ? state.ai.picks.map((r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
+      <h3>${i + 1}. ${esc(r.o.name)}</h3><div class="loc">${esc(shortLoc(r.o))} · AI 추천</div>${time(r.o)}
+      <p class="why"><b>왜 추천했냐면</b> ${esc(r.reason)}</p><p class="why"><b>코스</b> ${esc(r.course)}</p>
+      <div class="meta"><span>${r.o.needsCheck ? '정보 확인 중 · ' : ''}${r.o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>
+    </button>`).join('') : '';
+  const aiNote = !aiReady() ? 'AI는 아직 연결 안 함이야. 지금은 규칙 추천을 보여 주고 있어.'
+    : s === 'loading' ? 'AI가 고르는 중이야. 조금만 기다려 줘.'
+    : s === 'fail' ? 'AI가 답을 못 줬어. 규칙 추천을 대신 보여 줄게.'
+    : s === 'done' ? 'AI가 골라 준 3곳이야. 정보는 앱에 있는 오름 목록 안에서만 골랐어.'
+    : '규칙 추천 말고 AI에게도 물어볼 수 있어.';
   app.innerHTML = `<main class="screen">
     <button class="back" data-go="#/taste">‹ 취향 다시 고르기</button>
     <h2 class="title">이 3곳을 골라 봤어</h2>
     ${say(`내 취향: ${esc(Object.values(state.taste).join(' · '))}. 맞는 조건이 많은 순서야.`)}
-    ${recs.map((r, i) => `<button class="card" data-go="#/detail/${r.o.id}">
-      <h3>${i + 1}. ${esc(r.o.name)}</h3><div class="loc">${esc(shortLoc(r.o))} · 맞는 점수 ${r.score}/${max}</div>
-      <div class="big"><b>${range(walkOf(r.o))}</b><span>${r.o.walkMinutes.summitOneWay ? '정상까지 걸어서' : '한 바퀴 걸어서'}</span></div>
-      <p class="why"><b>왜 추천했냐면</b> ${r.why.length ? esc(r.why.join(', ')) + ' 골랐어.' : '딱 맞는 조건은 없지만 가장 가까운 곳이야.'}</p>
-      <div class="meta"><span>${r.o.needsCheck ? '정보 확인 중 · ' : ''}${r.o.bestSeasons.join('·')}</span><span class="more">자세히 볼래? ›</span></div>
-    </button>`).join('')}
-    <p class="foot">점수 규칙은 docs/추천규칙.md에 있어요. 날씨와 길 상태는 출발 전에 꼭 확인해 줘.</p>
+    <div class="aibox" aria-live="polite"><p><b>AI 추천</b> ${aiNote}</p>
+      <button class="btn ghost" id="askai" ${aiReady() && s !== 'loading' ? '' : 'disabled'}>${s === 'loading' ? '고르는 중…' : s === 'done' ? 'AI에게 다시 물어보기' : 'AI에게 물어보기'}</button></div>
+    ${s === 'done' ? `<h3 class="sech">AI 추천</h3>${aiCards}<details class="story" ${state.ai.showRule ? 'open' : ''}><summary>규칙 추천도 볼래?</summary>${ruleCards}</details>`
+      : `<h3 class="sech">규칙 추천</h3>${ruleCards}`}
+    <p class="foot">규칙 추천의 점수는 docs/추천규칙.md에 있어요. 날씨와 길 상태는 출발 전에 꼭 확인해 줘.</p>
     <div class="cta"><button class="btn ghost" data-go="#/home">전체 오름 보기</button></div>
   </main>`;
+  const b = document.getElementById('askai');
+  if (b) b.onclick = async () => {
+    state.ai.status = 'loading'; result();
+    try { state.ai.picks = await askAi(state.taste); state.ai.status = 'done'; }
+    catch (e) { console.warn('AI 추천 실패:', e.message); state.ai.status = 'fail'; }
+    if (location.hash === '#/result') result();
+  };
 }
 
 function list() {
