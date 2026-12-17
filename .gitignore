@@ -1,1 +1,13 @@
+# 비밀 값이 들어갈 수 있는 파일은 git에 올리지 않습니다
+.env
+.env.*
+!.env.example
 server/.env
+server/.env.*
+!server/.env.example
+*.pem
+*.key
+*.pfx
+config.local.js
+# 서버 시험 중 생기는 파일
+server/tests/last-request.txt
