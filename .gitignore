@@ -11,3 +11,4 @@ server/.env.*
 config.local.js
 # 서버 시험 중 생기는 파일
 server/tests/last-request.txt
+server/tests/queue/

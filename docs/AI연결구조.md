@@ -118,6 +118,23 @@
 | 기록 | 방식·주소·결과 번호·걸린 시간만 화면에 찍음. 요청 내용과 키는 기록하지 않음 |
 | 응답 코드 | 200 정상 / 400 요청이 이상함 / 403 허용 안 된 주소 / 413 너무 큼 / 429 횟수 초과 / 502 AI 오류·답 형식 오류 |
 
+## 시험 서버 (`server/test-server.ps1`) — 하위 에이전트가 AI 역할
+
+실제 키 없이 화면에서 AI 추천 전체 흐름을 시험하는 용도입니다. 앱 화면과 `/recommend`를 한 주소(`http://localhost:8000`)에서 받습니다.
+
+```
+[브라우저] ──POST /recommend──► 시험 서버 ──req-번호.json──► server\tests\queue 폴더
+   ▲  "추천을 고르는 중…"                                          │
+   │                                                    하위 에이전트가 읽음
+   │                                                   (system-prompt.md 지시 +
+   └──── { picks: 3곳 } ◄── 서버가 답 검사 ◄──res-번호.json──    콘셉트.md 말투)
+```
+
+- `config.js`는 그대로이고, 시험 서버가 `/config.js`를 '연결됨'(`endpoint: '/recommend'`)으로 바꿔 내려줍니다.
+- 서버가 내려주는 파일은 `index.html`, `prompts/system-prompt.md`, `/config.js`뿐입니다. 그 밖의 파일은 404입니다.
+- 에이전트가 답을 안 쓰면 150초 뒤 504를 돌려주고, 앱은 규칙 추천으로 대신합니다.
+- `server/tests/queue/`는 git에 올라가지 않습니다.
+
 ## 연결하려면
 
 1. `server\.env.example`을 `server\.env`로 복사하고 `ANTHROPIC_API_KEY=` 뒤에 키를 적습니다. 키는 이 파일에만 적습니다.
