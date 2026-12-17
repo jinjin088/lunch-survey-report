@@ -698,23 +698,31 @@ function taste() {
 }
 
 // 규칙 추천: 답과 맞을 때마다 점수를 더하고 높은 순 3곳 (점수표는 docs/추천규칙.md)
-const POINTS = { who: 2, walk: 3, time: 2, view: 3 };
-function recommend(a) {
+const POINTS = { who: 2, walk: 3, time: 2, viewMain: 3, viewSub: 2, fill: 1, season: 1 };
+const FILL_UNLIMITED = 20; // 한도가 없을 땐 이 시간(분) 이상 걸어야 '알맞은 길이'
+function rankAll(a) {
   const opt = k => QUESTIONS.find(x => x.key === k).opts.find(o => o.t === a[k]);
   const w = opt('walk'), t = opt('time');
   return O.map(o => {
     const mins = walkOf(o)[1], why = []; let score = 0;
+    const okWalk = mins <= w.max && w.diff.includes(o.difficulty), okTime = mins <= t.max;
     if (o.companions.includes(a.who)) { score += POINTS.who; why.push(`'${a.who}' 동행에 어울려서`); }
-    if (mins <= w.max && w.diff.includes(o.difficulty)) { score += POINTS.walk; why.push(`${o.walkMinutes.summitOneWay ? '정상까지' : '한 바퀴'} ${range(walkOf(o))}에 난이도가 ${o.difficulty}이라 '${a.walk}' 컨디션에 맞아서`); }
-    if (mins <= t.max) { score += POINTS.time; why.push(`'${a.time}' 일정에 다녀올 수 있어서`); }
-    if (o.moodTags.includes(a.view)) { score += POINTS.view; why.push(`${a.view} 풍경이 좋아서`); }
+    if (okWalk) { score += POINTS.walk; why.push(`${o.walkMinutes.summitOneWay ? '정상까지' : '한 바퀴'} ${range(walkOf(o))}에 난이도가 ${o.difficulty}이라 '${a.walk}' 컨디션에 맞아서`); }
+    if (okTime) { score += POINTS.time; why.push(`'${a.time}' 일정에 다녀올 수 있어서`); }
+    const vi = o.moodTags.indexOf(a.view);
+    if (vi === 0) { score += POINTS.viewMain; why.push(`${a.view}${(a.view.charCodeAt(a.view.length - 1) - 0xAC00) % 28 ? '이' : '가'} 대표 풍경이라서`); }
+    else if (vi > 0) { score += POINTS.viewSub; why.push(`${a.view} 풍경도 볼 수 있어서`); }
+    const lim = Math.min(w.max, t.max), need = lim >= 999 ? FILL_UNLIMITED : lim / 2;
+    if (okWalk && okTime && mins >= need) { score += POINTS.fill; why.push('걷는 맛이 있어서'); }
+    if (o.bestSeasons.some(s => NOW.keys.includes(s))) { score += POINTS.season; why.push(`지금 ${NOW.name}에 가기 좋아서`); }
     return { o, score, why, hi: o.needsCheckLevel === '높음' ? 1 : 0 };
-  }).sort((x, y) => y.score - x.score || x.hi - y.hi || walkOf(x.o)[1] - walkOf(y.o)[1] || x.o.id - y.o.id).slice(0, 3);
+  }).sort((x, y) => y.score - x.score || x.hi - y.hi || walkOf(x.o)[1] - walkOf(y.o)[1] || x.o.id - y.o.id);
 }
+const recommend = a => rankAll(a).slice(0, 3);
 
 function result() {
   if (!state.taste) return go('#/taste');
-  const max = Object.values(POINTS).reduce((s, n) => s + n, 0), recs = recommend(state.taste);
+  const max = POINTS.who + POINTS.walk + POINTS.time + POINTS.viewMain + POINTS.fill + POINTS.season, recs = recommend(state.taste);
   app.innerHTML = `<main class="screen">
     <button class="back" data-go="#/taste">‹ 취향 다시 고르기</button>
     <h2 class="title">이 3곳을 골라 봤어</h2>
