@@ -68,6 +68,9 @@
   .authform input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
   .authform input:focus { outline: none; border-color: var(--sea); }
   .aerr { min-height: 22px; margin: 8px 0; color: var(--citrus); font-weight: 700; font-size: 14px; }
+  .admrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .admrole { font-size: 12px; font-weight: 700; color: var(--sea); background: var(--sea-soft); border-radius: 8px; padding: 2px 8px; }
+  .admdel { min-height: 44px; padding: 0 14px; border: 2px solid var(--citrus); border-radius: 10px; background: #fff; color: var(--citrus); font-weight: 700; }
   /* 추천 결과 화면 */
   .lv { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sea-soft); color: var(--sea); margin-left: auto; white-space: nowrap; align-self: center; }
   .lv.lv-어려움 { background: var(--citrus-soft); color: var(--citrus); }
@@ -746,7 +749,7 @@ function saveRecords() {
     body: JSON.stringify({ records: { taste: state.taste, ratings: state.ratings, courses: state.courses } }) }).catch(() => {}), 400);
 }
 function applyUser(u) {
-  state.account = { mode: 'user', id: u.id };
+  state.account = { mode: 'user', id: u.id, role: u.role === 'admin' ? 'admin' : 'user' };   // 화면 표시용일 뿐, 실제 권한은 서버가 매번 확인
   const rec = u.records || {};
   state.ratings = rec.ratings || {}; state.taste = rec.taste || null; state.courses = rec.courses || []; state.visited = !!state.taste;
 }
@@ -1228,7 +1231,7 @@ window.addEventListener('resize', placeChat);
 placeChat(); renderChat();
 // ── 처음 화면(로그인 없이/하고)과 가입·로그인 화면 ──
 const acctBar = () => state.account.mode === 'user'
-  ? `<p class="acct"><span><b>${esc(state.account.id)}</b> · 기록 저장 중</span><button type="button" id="alogout">로그아웃</button></p>`
+  ? `<p class="acct"><span><b>${esc(state.account.id)}</b> · 기록 저장 중</span>${state.account.role === 'admin' ? '<button type="button" data-go="#/admin">관리자 메뉴</button>' : ''}<button type="button" id="alogout">로그아웃</button></p>`
   : `<p class="acct"><span>로그인 안 함 · 기록은 저장되지 않아</span>${ACCT ? '<button type="button" data-go="#/auth">로그인하기</button>' : ''}</p>`;
 function start() {
   app.innerHTML = `<main class="screen start">
@@ -1276,14 +1279,35 @@ function auth() {
   };
 }
 
+function admin() {
+  if (state.account.role !== 'admin') return go('#/home');
+  app.innerHTML = `<main class="screen"><button class="back" data-go="#/home">‹ 돌아가기</button><h2 class="title">관리자 메뉴</h2><p class="foot" id="admmsg">불러오는 중…</p><div id="admlist"></div></main>`;
+  const msg = document.getElementById('admmsg'), box = document.getElementById('admlist');
+  const load = async () => {
+    try {
+      const res = await fetch(ACCT + '/admin/users'); const j = await res.json().catch(() => ({}));
+      if (!res.ok) { msg.textContent = j.error || '불러오지 못했어.'; box.innerHTML = ''; return; }
+      msg.textContent = `가입자 ${j.users.length}명`;
+      box.innerHTML = j.users.map(u => `<div class="admrow"><div><b>${esc(u.id)}</b> <span class="admrole">${u.role === 'admin' ? '관리자' : '일반'}</span><br><small>가입 ${esc((u.created || '').slice(0, 10))} · 별점 ${u.ratings}개 · 코스 ${u.courses}개</small></div>${u.role === 'admin' ? '' : `<button type="button" class="admdel" data-del="${esc(u.id)}">삭제</button>`}</div>`).join('');
+      box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+        if (!confirm(`'${b.dataset.del}' 가입자와 기록을 지울까? 되돌릴 수 없어.`)) return;
+        const r = await fetch(ACCT + '/admin/users/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' }); const jj = await r.json().catch(() => ({}));
+        if (!r.ok) toast(jj.error || '못 지웠어.'); else toast('지웠어.'); load();
+      });
+    } catch (e) { msg.textContent = '서버에 연결하지 못했어.'; }
+  };
+  load();
+}
+
 function route() {
   const [, page, arg] = (location.hash || '#/home').split('/');
   const gate = page === 'start' || page === 'auth';
+  if (page === 'admin' && state.account.role !== 'admin') return go('#/home');
   if (!state.account.mode && !gate) return go('#/start');            // 처음에는 꼭 둘 중 하나를 고르게 함
   if (state.account.mode && page === 'start') return go('#/home');
   cw.style.display = (gate || !state.account.mode) ? 'none' : '';
   if (page !== 'rate') state.stars = 0;
-  ({ detail: () => detail(arg), picked, rate, taste, result, start, auth }[page] || home)();
+  ({ detail: () => detail(arg), picked, rate, taste, result, start, auth, admin }[page] || home)();
   app.scrollTop = 0; window.scrollTo(0, 0); if (typeof placeChat === 'function') placeChat();
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) go(t.dataset.go); });

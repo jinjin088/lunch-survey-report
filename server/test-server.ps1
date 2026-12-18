@@ -65,13 +65,21 @@ function Get-Hash([string]$pw, [byte[]]$salt, [int]$iter) {   # 비밀번호 -> 
 function Test-Same([string]$a, [string]$b) { $x = [Text.Encoding]::UTF8.GetBytes($a); $y = [Text.Encoding]::UTF8.GetBytes($b); if ($x.Length -ne $y.Length) { return $false }; $d = 0; for ($i = 0; $i -lt $x.Length; $i++) { $d = $d -bor ($x[$i] -bxor $y[$i]) }; return ($d -eq 0) }
 function Save-Users {
   $tmp = "$usersFile.tmp"; [IO.File]::WriteAllText($tmp, $json.Serialize(@{ version = 1; users = $users }), $utf8)
-  [IO.File]::Copy($tmp, $usersFile, $true); [IO.File]::Delete($tmp)   # 임시 파일에 먼저 쓰고 덮어써서, 쓰다가 끊겨도 기존 파일이 안 깨지게
+  [IO.File]::Copy($tmp, $usersFile, $true); [IO.File]::Delete($tmp); $script:usersStamp = (Get-Item $usersFile).LastWriteTimeUtc   # 임시 파일에 먼저 쓰고 덮어써서, 쓰다가 끊겨도 기존 파일이 안 깨지게
 }
 function Read-Body($ctx, [int]$max) {
   if ($ctx.Request.ContentLength64 -gt $max) { return $null }
   $raw = (New-Object IO.StreamReader($ctx.Request.InputStream, $utf8)).ReadToEnd()
   try { $o = $json.DeserializeObject($raw) } catch { $o = $null }
   if ($o -is [System.Collections.IDictionary]) { $o } else { $null }
+}
+function Get-Role($u) { if ($u -and $u['role'] -eq 'admin') { 'admin' } else { 'user' } }   # 'role' 이 없는 옛 가입자는 일반
+$usersStamp = if (Test-Path $usersFile) { (Get-Item $usersFile).LastWriteTimeUtc } else { $null }
+function Sync-Users {   # 파일이 밖에서 바뀌었으면(관리자 만들기 등) 다시 읽음
+  if (-not (Test-Path $usersFile)) { return }
+  $st = (Get-Item $usersFile).LastWriteTimeUtc
+  if ($st -eq $script:usersStamp) { return }
+  try { $u0 = $json.DeserializeObject([IO.File]::ReadAllText($usersFile, $utf8)); $users.Clear(); foreach ($k in @($u0['users'].Keys)) { $users[$k] = $u0['users'][$k] }; $script:usersStamp = $st } catch {}
 }
 function Get-Session($ctx) { $c = $ctx.Request.Cookies['sid']; if ($c -and $sessions.ContainsKey($c.Value)) { $sessions[$c.Value] } else { $null } }
 function Clean-Records($r) {   # 저장할 기록은 정해진 모양만 받음
@@ -106,12 +114,13 @@ try {
         $status = 200; Send $ctx 200 ([IO.File]::ReadAllBytes($full)) $types[[IO.Path]::GetExtension($full)]
       }
       elseif ($path -like '/api/*') {
+        Sync-Users
         # 같은 사이트에서 온 요청만 받음 (다른 사이트가 몰래 보내는 것 막기)
         $origin = $ctx.Request.Headers['Origin']
         if ($method -ne 'GET' -and $origin -and $origin -ne "http://localhost:$Port") { $status = 403; Send-Json $ctx 403 @{ error = '허용되지 않은 요청이에요' } }
         elseif ($method -eq 'GET' -and $path -eq '/api/me') {
           $uid = Get-Session $ctx
-          if ($uid -and $users.ContainsKey($uid)) { $status = 200; Send-Json $ctx 200 @{ user = @{ id = $uid; records = (Clean-Records $users[$uid]['records']) } } } else { $status = 200; Send-Json $ctx 200 @{ user = $null } }
+          if ($uid -and $users.ContainsKey($uid)) { $status = 200; Send-Json $ctx 200 @{ user = @{ id = $uid; role = (Get-Role $users[$uid]); records = (Clean-Records $users[$uid]['records']) } } } else { $status = 200; Send-Json $ctx 200 @{ user = $null } }
         }
         elseif ($method -eq 'POST' -and ($path -eq '/api/signup' -or $path -eq '/api/login')) {
           $b = Read-Body $ctx 2KB
@@ -124,11 +133,11 @@ try {
             elseif ($users.Count -ge 500) { $status = 503; Send-Json $ctx 503 @{ error = '지금은 가입할 수 없어' } }
             else {
               $salt = New-Bytes 16
-              $users[$id] = @{ algo = 'PBKDF2-SHA256'; iterations = $HashIter; salt = [Convert]::ToBase64String($salt); hash = (Get-Hash $pw $salt $HashIter); created = (Get-Date).ToString('s'); records = @{ taste = $null; ratings = @{}; courses = @() } }
+              $users[$id] = @{ algo = 'PBKDF2-SHA256'; iterations = $HashIter; salt = [Convert]::ToBase64String($salt); hash = (Get-Hash $pw $salt $HashIter); role = 'user'; created = (Get-Date).ToString('s'); records = @{ taste = $null; ratings = @{}; courses = @() } }
               Save-Users
               $sid = [BitConverter]::ToString((New-Bytes 32)).Replace('-', '').ToLower(); $sessions[$sid] = $id
               $ctx.Response.Headers.Add('Set-Cookie', "sid=$sid; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400")
-              $status = 200; Send-Json $ctx 200 @{ user = @{ id = $id; records = (Clean-Records $null) } }
+              $status = 200; Send-Json $ctx 200 @{ user = @{ id = $id; role = 'user'; records = (Clean-Records $null) } }
             }
           } else {
             $now = Get-Date; $f = $fails[$id]
@@ -141,7 +150,7 @@ try {
                 $fails.Remove($id)
                 $sid = [BitConverter]::ToString((New-Bytes 32)).Replace('-', '').ToLower(); $sessions[$sid] = $id
                 $ctx.Response.Headers.Add('Set-Cookie', "sid=$sid; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400")
-                $status = 200; Send-Json $ctx 200 @{ user = @{ id = $id; records = (Clean-Records $u['records']) } }
+                $status = 200; Send-Json $ctx 200 @{ user = @{ id = $id; role = (Get-Role $u); records = (Clean-Records $u['records']) } }
               } else {
                 if ($id) { $n = 1 + $(if ($f) { [int]$f['n'] } else { 0 }); $fails[$id] = @{ n = $n; until = $(if ($n -ge 5) { $now.AddSeconds(60) } else { $now }) } ; if ($n -ge 5) { $fails[$id]['n'] = 0 } }
                 $status = 401; Send-Json $ctx 401 @{ error = '아이디나 비밀번호가 맞지 않아' }
@@ -162,6 +171,28 @@ try {
             if (-not $b) { $status = 400; Send-Json $ctx 400 @{ error = '요청 모양이 이상해' } }
             else { $users[$uid]['records'] = Clean-Records $b['records']; Save-Users; $status = 200; Send-Json $ctx 200 @{ ok = $true } }
           }
+        }
+        elseif ($path -like '/api/admin/*') {
+          # 관리자 요청은 매번 서버가 저장된 역할을 다시 확인함 (화면에서 보낸 값은 믿지 않음)
+          $uid = Get-Session $ctx
+          if (-not $uid -or -not $users.ContainsKey($uid)) { $status = 401; Send-Json $ctx 401 @{ error = '로그인이 필요해' } }
+          elseif ((Get-Role $users[$uid]) -ne 'admin') { $status = 403; Send-Json $ctx 403 @{ error = '관리자만 쓸 수 있어' } }
+          elseif ($method -eq 'GET' -and $path -eq '/api/admin/users') {
+            $list = New-Object System.Collections.Generic.List[object]; foreach ($k in ($users.Keys | Sort-Object)) { $x = $users[$k]; $rc = $x['records']
+              $list.Add(@{ id = [string]$k; role = [string](Get-Role $x); created = [string]$x['created']; ratings = [int]$(if ($rc -and $rc['ratings']) { @($rc['ratings'].Keys).Count } else { 0 }); courses = [int]$(if ($rc -and $rc['courses']) { @($rc['courses']).Count } else { 0 }) }) }
+            $status = 200; Send-Json $ctx 200 @{ users = $list.ToArray() }
+          }
+          elseif ($method -eq 'DELETE' -and $path -match '^/api/admin/users/([a-z0-9_]{4,20})$') {
+            $target = $Matches[1]
+            if (-not $users.ContainsKey($target)) { $status = 404; Send-Json $ctx 404 @{ error = '없는 가입자야' } }
+            elseif ((Get-Role $users[$target]) -eq 'admin') { $status = 400; Send-Json $ctx 400 @{ error = '관리자 계정은 지울 수 없어' } }
+            else {
+              $users.Remove($target); Save-Users
+              foreach ($sk in @($sessions.Keys)) { if ($sessions[$sk] -eq $target) { $sessions.Remove($sk) } }
+              $status = 200; Send-Json $ctx 200 @{ ok = $true }
+            }
+          }
+          else { $status = 404; Send-Json $ctx 404 @{ error = '없는 주소예요' } }
         }
         else { $status = 404; Send-Json $ctx 404 @{ error = '없는 주소예요' } }
       }
