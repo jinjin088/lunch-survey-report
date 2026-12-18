@@ -22,7 +22,10 @@ Get-ChildItem $queue -File -ErrorAction SilentlyContinue | Remove-Item -Force   
 # 이 서버가 내려주는 파일은 아래 목록만 (그 밖의 주소는 404)
 $files = @{ '/' = 'index.html'; '/index.html' = 'index.html'; '/prompts/system-prompt.md' = 'prompts\system-prompt.md' }
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.md' = 'text/plain; charset=utf-8' }
-$testConfig = "window.AI_CONFIG = { enabled: true, endpoint: '/recommend', model: '', timeoutMs: $(($WaitSeconds + 30) * 1000), systemPromptPath: 'prompts/system-prompt.md' };"
+$types['.png'] = 'image/png'
+$chatPrompt = [IO.File]::ReadAllText((Join-Path $root 'prompts\chat-prompt.md'), $utf8)           # 오름 도우미(챗봇)의 고정 지시
+$oreumsData = $json.DeserializeObject([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'data\oreums.json'), $utf8))   # 서버에 저장된 oreums.json: 챗봇은 이것만 보고 답함
+$testConfig = "window.AI_CONFIG = { enabled: true, endpoint: '/recommend', chatEndpoint: '/chat', model: '',timeoutMs: $(($WaitSeconds + 30) * 1000), systemPromptPath: 'prompts/system-prompt.md' };"
 
 function Send($ctx, [int]$status, [byte[]]$bytes, [string]$type) {
   $res = $ctx.Response; $res.StatusCode = $status; $res.ContentType = $type; $res.ContentLength64 = $bytes.Length
@@ -57,6 +60,39 @@ try {
       elseif ($method -eq 'GET' -and $files.ContainsKey($path)) {
         $full = Join-Path $root $files[$path]
         $status = 200; Send $ctx 200 ([IO.File]::ReadAllBytes($full)) $types[[IO.Path]::GetExtension($full)]
+      }
+      elseif ($method -eq 'GET' -and $path -match '^/(images/[a-z0-9-]+\.png|landing\.html)$') {
+        $full = Join-Path $root $Matches[1].Replace('/', '\')
+        if (Test-Path $full) { $status = 200; Send $ctx 200 ([IO.File]::ReadAllBytes($full)) $types[[IO.Path]::GetExtension($full)] } else { $status = 404; Send-Json $ctx 404 @{ error = '없는 파일이에요' } }
+      }
+      elseif ($method -eq 'POST' -and $path -eq '/chat') {
+        # 오름 도우미: 화면은 질문(과 이전 대화 몇 줄)만 보내고, 지시문과 oreums.json은 서버가 붙여서 큐에 내려놓음
+        if ($ctx.Request.ContentLength64 -gt 20KB) { $status = 413; Send-Json $ctx 413 @{ error = '요청이 너무 커요' } }
+        else {
+          $raw = (New-Object IO.StreamReader($ctx.Request.InputStream, $utf8)).ReadToEnd()
+          try { $q = $json.DeserializeObject($raw) } catch { $q = $null }
+          $question = if ($q -is [System.Collections.IDictionary] -and $q['question'] -is [string]) { $q['question'].Trim() } else { '' }
+          if (-not $question -or $question.Length -gt 200) { $status = 400; Send-Json $ctx 400 @{ error = '질문은 1~200자여야 해요' } }
+          else {
+            $hist = @(); if ($q['history'] -is [System.Collections.IEnumerable] -and $q['history'] -isnot [string]) {
+              $hist = @($q['history'] | Select-Object -Last 6 | ForEach-Object { if ($_ -is [System.Collections.IDictionary] -and $_['text'] -is [string]) { @{ role = [string]$_['role']; text = ([string]$_['text']).Substring(0, [Math]::Min(300, ([string]$_['text']).Length)) } } })
+            }
+            $id = [guid]::NewGuid().ToString('N').Substring(0, 8)
+            $reqFile = Join-Path $queue "req-$id.json"; $resFile = Join-Path $queue "res-$id.json"
+            [IO.File]::WriteAllText($reqFile, $json.Serialize(@{ kind = 'chat'; system = $chatPrompt; data = $oreumsData; history = $hist; question = $question }), $utf8)
+            Write-Host "질문 $id 도착: $question"
+            $deadline = (Get-Date).AddSeconds($WaitSeconds)
+            while (-not (Test-Path $resFile) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+            if (-not (Test-Path $resFile)) { $status = 504; Send-Json $ctx 504 @{ error = '답이 제때 오지 않았어요' } }
+            else {
+              Start-Sleep -Milliseconds 200
+              try { $ans = $json.DeserializeObject([IO.File]::ReadAllText($resFile, $utf8)) } catch { $ans = $null }
+              if ($ans -isnot [System.Collections.IDictionary] -or $ans['answer'] -isnot [string] -or -not $ans['answer'].Trim() -or $ans['answer'].Length -gt 400) { $status = 502; Send-Json $ctx 502 @{ error = '답 형식 오류' } }
+              else { $status = 200; Send-Json $ctx 200 @{ answer = $ans['answer'].Trim() } }
+            }
+            Remove-Item $reqFile, $resFile -Force -ErrorAction SilentlyContinue
+          }
+        }
       }
       elseif ($method -eq 'GET' -and $path -eq '/health') { $status = 200; Send-Json $ctx 200 @{ ok = $true; mode = 'test-queue' } }
       elseif ($method -eq 'POST' -and $path -eq '/recommend') {
