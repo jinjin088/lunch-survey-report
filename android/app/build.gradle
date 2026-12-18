@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+// 서명 키는 이 저장소에 없습니다. GitHub Actions의 비밀 값(Secrets)으로만 받습니다.
+def ksPath = System.getenv('KEYSTORE_PATH')
+
+android {
+    namespace 'app.oreummate.android'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.oreummate.android'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksPath) { signingConfig signingConfigs.release }
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

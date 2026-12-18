@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 귤빛 해 -->
+    <path android:fillColor="#c94a12" android:pathData="M54,32 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+    <!-- 오름 -->
+    <path android:fillColor="#ffffff" android:pathData="M26,78 C36,50 72,50 82,78 Z" />
+</vector>

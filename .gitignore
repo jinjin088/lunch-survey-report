@@ -16,3 +16,13 @@ server/tests/queue/
 server/data/users.json
 server/data/users.json.tmp
 server/data/*.bak
+# Android: signing keys, passwords, build output - never commit
+*.jks
+*.keystore
+keystore.properties
+local.properties
+android/.gradle/
+android/build/
+android/app/build/
+*.apk
+*.aab

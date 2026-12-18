@@ -1,0 +1,35 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      # 연습·시험용 APK (임시 디버그 키로 자동 서명됨)
+      - run: gradle -p android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: oreum-mate-debug-apk, path: android/app/build/outputs/apk/debug/*.apk }
+      # 서명 키를 GitHub Secrets에 넣었을 때만 배포용 APK도 만든다. 키 파일은 저장소에 없다.
+      - name: 서명 키 확인
+        run: echo "HAS_KEY=${{ secrets.KEYSTORE_BASE64 != '' }}" >> "$GITHUB_ENV"
+      - name: 배포용 APK 만들기
+        if: env.HAS_KEY == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          KEYSTORE_PATH="$RUNNER_TEMP/release.jks" gradle -p android assembleRelease
+          rm -f "$RUNNER_TEMP/release.jks"
+      - if: env.HAS_KEY == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: oreum-mate-release-apk, path: android/app/build/outputs/apk/release/*.apk }

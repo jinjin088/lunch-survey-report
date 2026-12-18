@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">오름 메이트</string>
+    <!-- 앱이 보여 줄 배포 주소. 주소가 바뀌면 여기만 고치면 됩니다. -->
+    <string name="app_url" translatable="false">https://oreum-mate-sit.vercel.app/</string>
+</resources>
