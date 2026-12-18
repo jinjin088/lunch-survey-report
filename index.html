@@ -68,22 +68,28 @@
   .empty svg { display: block; width: 100%; aspect-ratio: 16 / 9; }
   .empty p { margin: 0; padding: 12px 14px; line-height: 1.8; font-size: 14.5px; }
   .cta .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  /* 오름 도우미(챗봇) */
-  .screen.chat { height: 100dvh; min-height: 0; }
-  @media (min-width: 520px) { .screen.chat { height: 780px; } }
-  .chat .msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 2px; }
-  .chat .msg { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
-  .chat .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; }
-  .chat .msg.me { align-self: flex-end; background: var(--sea); color: #fff; border-radius: 16px 4px 16px 16px; }
-  .chat .msg.think { color: var(--ink-2); animation: pulse 1.2s ease-in-out infinite; }
+  /* 오름 도우미(챗봇): 오른쪽 아래 둥둥 떠 있는 아이콘 → 누르면 대화창이 열림 */
+  #cw .fab { position: fixed; z-index: 20; width: 56px; height: 56px; border-radius: 50%; border: 0; padding: 0; background: var(--citrus); box-shadow: 0 6px 18px rgba(20,38,63,.3); display: grid; place-items: center; }
+  #cw .fab svg { width: 28px; height: 28px; }
+  #cw .fab:focus-visible, #cw .x:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+  #cw .cpanel { position: fixed; z-index: 21; display: flex; flex-direction: column; background: var(--fog); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 36px rgba(20,38,63,.3); overflow: hidden; }
+  #cw .cpanel[hidden] { display: none; }
+  #cw .chead { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 14px; background: var(--sea); color: #fff; }
+  #cw .chead b { flex: 1; font-size: 15px; }
+  #cw .chead small { display: block; font-weight: 400; font-size: 11.5px; opacity: .9; }
+  #cw .x { width: 44px; height: 44px; border: 0; background: none; color: #fff; font-size: 22px; line-height: 1; }
+  #cw .msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 8px; }
+  #cw .msg { max-width: 85%; padding: 9px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+  #cw .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; }
+  #cw .msg.me { align-self: flex-end; background: var(--sea); color: #fff; border-radius: 16px 4px 16px 16px; }
+  #cw .msg.think { color: var(--ink-2); animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .45; } }
-  @media (prefers-reduced-motion: reduce) { .chat .msg.think { animation: none; } }
-  .chat .inputbar { display: flex; gap: 8px; padding-top: 10px; }
-  .chat .inputbar input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
-  .chat .inputbar input:focus { outline: none; border-color: var(--sea); }
-  .chat .inputbar button { border: 0; border-radius: 12px; padding: 0 18px; min-height: 44px; font-weight: 700; background: var(--citrus); color: #fff; }
-  .chat .inputbar button:disabled, .chat .inputbar input:disabled { background: #e3e9f1; color: #4a566a; cursor: not-allowed; }
-  .chat .sub { margin: 0 0 4px; font-size: 13px; color: var(--ink-2); }
+  @media (prefers-reduced-motion: reduce) { #cw .msg.think { animation: none; } }
+  #cw .inputbar { display: flex; gap: 8px; padding: 8px 12px 12px; }
+  #cw .inputbar input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 11px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+  #cw .inputbar input:focus { outline: none; border-color: var(--sea); }
+  #cw .inputbar button { border: 0; border-radius: 12px; padding: 0 16px; min-height: 44px; font-weight: 700; background: var(--citrus); color: #fff; }
+  #cw .inputbar button:disabled, #cw .inputbar input:disabled { background: #e3e9f1; color: #4a566a; cursor: not-allowed; }
   .pic { margin-bottom: 10px; }
   .pic .thumb { border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--sea-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='160' height='90' fill='%23e4eefb'/%3E%3Ccircle cx='121' cy='24' r='8' fill='%23c94a12' opacity='.85'/%3E%3Cpath d='M0 60 Q30 38 60 54 T120 50 T160 56 V90 H0Z' fill='%236f9fd8'/%3E%3Cpath d='M0 72 Q40 52 80 68 T160 66 V90 H0Z' fill='%231a64c2' opacity='.85'/%3E%3C/svg%3E") center / cover no-repeat; }
   .pic .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
@@ -966,7 +972,6 @@ function home() {
     ${askRate ? `<div class="banner"><span>다녀왔어? 별점 하나만 남겨 줘.</span><button data-go="#/rate">별점 남기기</button></div>` : ''}
     ${say(msg)}
     ${state.taste ? `<p class="tastenote"><span>내 취향: ${esc(Object.values(state.taste).join(' · '))}</span><button id="tclear">취향 지우기</button></p>` : ''}
-    <button class="btn ghost" data-go="#/chat" style="margin-bottom:10px">오름 도우미에게 물어보기</button>
     <button class="btn ghost" id="totaste" style="margin-bottom:10px">${state.taste ? '취향 다시 고르기' : '내 취향으로 골라 보기'}</button>
     <div class="chips" role="group" aria-label="걸러 보기">
       <button class="chip" data-chip="rainy" aria-pressed="${state.rainy}">비 오는 날엔 짧게</button>
@@ -1073,13 +1078,45 @@ function rate() {
   };
 }
 
-// ── 오름 도우미: 질문에 답만 하는 챗봇. 답은 서버에 저장된 oreums.json만 보고 만들어서 옴 (되묻기·코스 짜기 없음) ──
+// ── 오름 도우미: 질문에 답만 하는 챗봇. 오른쪽 아래 아이콘을 누르면 대화창이 열림.
+//    답은 서버에 저장된 oreums.json만 보고 만들어서 옴 (되묻기·코스 짜기 없음) ──
 const CHAT_GREETING = '안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요.';
-state.chat = { msgs: [{ role: 'bot', text: CHAT_GREETING, hello: true }], busy: false };
+state.chat = { msgs: [{ role: 'bot', text: CHAT_GREETING, hello: true }], busy: false, open: false };
+const cw = document.createElement('div'); cw.id = 'cw';
+cw.innerHTML = `<button class="fab" id="cwfab" type="button" aria-label="오름 도우미 열기" aria-expanded="false" aria-controls="cwpanel"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H12l-5 5v-5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="9.5" cy="11" r="1.7" fill="#c94a12"/><circle cx="14" cy="11" r="1.7" fill="#c94a12"/><circle cx="18.5" cy="11" r="1.7" fill="#c94a12"/></svg></button>
+  <section class="cpanel" id="cwpanel" role="dialog" aria-label="오름 도우미" hidden>
+    <div class="chead"><b>오름 도우미<small id="cwsub"></small></b><button class="x" id="cwx" type="button" aria-label="대화창 닫기">✕</button></div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+    <form class="inputbar" id="chatform"><input id="chatq" type="text" maxlength="200" autocomplete="off" placeholder="예: 새별오름은 몇 분 걸려요?" aria-label="오름에 대해 질문하기"><button type="submit">보내기</button></form>
+  </section>`;
+document.body.appendChild(cw);
+function placeChat() {   // 앱 화면(휴대폰 틀)의 오른쪽 아래에 맞춤. 아래쪽에 큰 버튼(.cta)이 있으면 그 위로 띄움
+  const r = app.getBoundingClientRect(), desk = window.innerWidth >= 520, ins = desk ? 10 : 0;
+  const right = Math.max(0, window.innerWidth - r.right) + ins + 14;
+  const bottom = (desk ? Math.max(0, window.innerHeight - r.bottom) + ins : 0) + (document.querySelector('.cta') ? 92 : 16);
+  const fab = document.getElementById('cwfab'), panel = document.getElementById('cwpanel');
+  fab.style.right = right + 'px'; fab.style.bottom = bottom + 'px';
+  panel.style.right = right + 'px'; panel.style.bottom = (bottom + 66) + 'px';
+  panel.style.width = Math.min(360, r.width - 28) + 'px'; panel.style.height = Math.min(520, window.innerHeight - bottom - 90) + 'px';
+}
+function renderChat() {
+  const c = state.chat, on = !!AI.chatEndpoint, inp = document.getElementById('chatq');
+  document.getElementById('cwsub').textContent = on ? '저장된 오름 정보로만 답해요' : '아직 연결되지 않았어요';
+  document.getElementById('msgs').innerHTML = c.msgs.map(m => `<div class="msg ${m.role === 'me' ? 'me' : 'bot'}">${esc(m.text)}</div>`).join('') + (c.busy ? '<div class="msg bot think">생각하는 중…</div>' : '');
+  const box = document.getElementById('msgs'); box.scrollTop = box.scrollHeight;
+  inp.disabled = !on || c.busy; document.querySelector('#chatform button').disabled = !on || c.busy;
+}
+function toggleChat(open) {
+  const c = state.chat; c.open = open;
+  document.getElementById('cwpanel').hidden = !open;
+  const fab = document.getElementById('cwfab'); fab.setAttribute('aria-expanded', open); fab.setAttribute('aria-label', open ? '오름 도우미 닫기' : '오름 도우미 열기');
+  placeChat(); renderChat();
+  if (open && !document.getElementById('chatq').disabled) document.getElementById('chatq').focus(); else if (!open) fab.focus();
+}
 async function sendChat(q) {
   const c = state.chat;
   const history = c.msgs.filter(m => !m.hello && !m.err).map(m => ({ role: m.role === 'me' ? 'user' : 'bot', text: m.text }));
-  c.msgs.push({ role: 'me', text: q }); c.busy = true; chat(true);
+  c.msgs.push({ role: 'me', text: q }); c.busy = true; renderChat();
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), AI.timeoutMs);
   try {
     const res = await fetch(AI.chatEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, history }), signal: ctl.signal });
@@ -1091,33 +1128,24 @@ async function sendChat(q) {
     console.warn('오름 도우미 실패:', e.message);
     c.msgs.push({ role: 'bot', text: '지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.', err: true });
   } finally { clearTimeout(timer); }
-  c.busy = false;
-  if (location.hash === '#/chat') chat(true);
+  c.busy = false; renderChat();
+  if (c.open) { const i = document.getElementById('chatq'); if (!i.disabled) i.focus(); }
 }
-function chat(keepFocus) {
-  const c = state.chat, on = !!AI.chatEndpoint;
-  app.innerHTML = `<main class="screen chat">
-    <button class="back" data-go="#/home">‹ 처음으로</button>
-    <h2 class="title">오름 도우미</h2>
-    <p class="sub">${on ? '저장된 오름 정보로만 답해요.' : '도우미가 아직 연결되지 않았어요.'}</p>
-    <div class="msgs" id="msgs" role="log" aria-live="polite">${c.msgs.map(m => `<div class="msg ${m.role === 'me' ? 'me' : 'bot'}">${esc(m.text)}</div>`).join('')}${c.busy ? '<div class="msg bot think">생각하는 중…</div>' : ''}</div>
-    <form class="inputbar" id="chatform"><input id="chatq" type="text" maxlength="200" autocomplete="off" placeholder="예: 새별오름은 몇 분 걸려요?" aria-label="오름에 대해 질문하기" ${on && !c.busy ? '' : 'disabled'}><button type="submit" ${on && !c.busy ? '' : 'disabled'}>보내기</button></form>
-  </main>`;
-  const box = document.getElementById('msgs'); box.scrollTop = box.scrollHeight;
-  const inp = document.getElementById('chatq');
-  if (keepFocus && !c.busy && on) inp.focus();
-  document.getElementById('chatform').onsubmit = e => {
-    e.preventDefault(); const q = inp.value.trim();
-    if (!q || c.busy || !on) return;
-    sendChat(q);
-  };
-}
-
+document.getElementById('cwfab').onclick = () => toggleChat(!state.chat.open);
+document.getElementById('cwx').onclick = () => toggleChat(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.chat.open) toggleChat(false); });
+document.getElementById('chatform').onsubmit = e => {
+  e.preventDefault(); const i = document.getElementById('chatq'), q = i.value.trim();
+  if (!q || state.chat.busy || !AI.chatEndpoint) return;
+  i.value = ''; sendChat(q);
+};
+window.addEventListener('resize', placeChat);
+placeChat(); renderChat();
 function route() {
   const [, page, arg] = (location.hash || '#/home').split('/');
   if (page !== 'rate') state.stars = 0;
-  ({ detail: () => detail(arg), picked, rate, taste, result, chat }[page] || home)();
-  app.scrollTop = 0; window.scrollTo(0, 0);
+  ({ detail: () => detail(arg), picked, rate, taste, result }[page] || home)();
+  app.scrollTop = 0; window.scrollTo(0, 0); if (typeof placeChat === 'function') placeChat();
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) go(t.dataset.go); });
 window.addEventListener('hashchange', route);
