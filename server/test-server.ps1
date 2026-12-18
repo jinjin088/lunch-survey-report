@@ -20,12 +20,12 @@ New-Item -ItemType Directory -Force $queue | Out-Null
 Get-ChildItem $queue -File -ErrorAction SilentlyContinue | Remove-Item -Force   # 지난번 찌꺼기 정리 (STOP 파일 포함)
 
 # 이 서버가 내려주는 파일은 아래 목록만 (그 밖의 주소는 404)
-$files = @{ '/' = 'index.html'; '/index.html' = 'index.html'; '/prompts/system-prompt.md' = 'prompts\system-prompt.md' }
+$files = @{ '/' = 'index.html'; '/index.html' = 'index.html'; '/prompts/recommend-prompt.md' = 'prompts\recommend-prompt.md' }
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.md' = 'text/plain; charset=utf-8' }
 $types['.png'] = 'image/png'
-$chatPrompt = [IO.File]::ReadAllText((Join-Path $root 'prompts\chat-prompt.md'), $utf8)           # 오름 도우미(챗봇)의 고정 지시
+$chatPrompt = [IO.File]::ReadAllText((Join-Path $root 'prompts\system-prompt.md'), $utf8)           # 오름 도우미(챗봇)의 고정 지시
 $oreumsData = $json.DeserializeObject([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'data\oreums.json'), $utf8))   # 서버에 저장된 oreums.json: 챗봇은 이것만 보고 답함
-$testConfig = "window.AI_CONFIG = { enabled: true, endpoint: '/recommend', chatEndpoint: '/chat', model: '',timeoutMs: $(($WaitSeconds + 30) * 1000), systemPromptPath: 'prompts/system-prompt.md' };"
+$testConfig = "window.AI_CONFIG = { enabled: true, endpoint: '/recommend', chatEndpoint: '/chat', model: '',timeoutMs: $(($WaitSeconds + 30) * 1000), systemPromptPath: 'prompts/recommend-prompt.md' };"
 
 function Send($ctx, [int]$status, [byte[]]$bytes, [string]$type) {
   $res = $ctx.Response; $res.StatusCode = $status; $res.ContentType = $type; $res.ContentLength64 = $bytes.Length

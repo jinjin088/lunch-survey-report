@@ -16,7 +16,7 @@
 │        │   (enabled,                                   │                   │
 │        │    endpoint)         예                       │                   │
 │        │                      ▼                        │                   │
-│        └──► buildAiRequest()  ◄── prompts/system-prompt.md (고정 지시)     │
+│        └──► buildAiRequest()  ◄── prompts/recommend-prompt.md (고정 지시)     │
 │                  │               oreums.json 안의 오름 25곳 (index.html에  │
 │                  │               들어 있는 DATA)                           │
 │                  ▼                                                        │
@@ -40,7 +40,7 @@
 | 파일 | 역할 | 바꾸는 때 |
 |---|---|---|
 | `config.js` | AI 연결 설정 한 곳. `enabled`, `endpoint`, `model`, `timeoutMs`, `systemPromptPath` | AI를 켜거나 서버 주소를 바꿀 때 |
-| `prompts/system-prompt.md` | AI에게 매번 똑같이 보내는 고정 지시. 역할, 목록 안에서만 고르기, 말투, 답의 형식 | 말투나 지켜야 할 것을 바꿀 때 |
+| `prompts/recommend-prompt.md` | AI에게 매번 똑같이 보내는 고정 지시. 역할, 목록 안에서만 고르기, 말투, 답의 형식 | 말투나 지켜야 할 것을 바꿀 때 |
 | `index.html` | 취향 입력, 규칙 추천, 요청 만들기(`buildAiRequest`), 호출(`askAi`), 답 검사(`parseAiAnswer`), 결과 화면 | 화면이나 검사 규칙을 바꿀 때 |
 | `oreums.json` (jeju-oreum 저장소) | 오름 데이터 원본. 지금은 `index.html` 안에 복사되어 있음 | 오름을 추가하거나 고칠 때 |
 | `docs/추천규칙.md` | 규칙 추천의 점수표. AI가 안 될 때 보이는 결과의 기준 | 점수 규칙을 바꿀 때 |
@@ -55,7 +55,7 @@
 ```
 {
   "model": "config.js의 model 값",
-  "system": "prompts/system-prompt.md 파일 내용 전체",
+  "system": "prompts/recommend-prompt.md 파일 내용 전체",
   "input": {
     "taste": { "who": "커플", "walk": "보통이야", "time": "반나절", "view": "노을" },
     "today": { "month": 12, "season": "겨울" },
@@ -131,7 +131,7 @@
 ```
 
 - `config.js`는 그대로이고, 시험 서버가 `/config.js`를 '연결됨'(`endpoint: '/recommend'`)으로 바꿔 내려줍니다.
-- 서버가 내려주는 파일은 `index.html`, `prompts/system-prompt.md`, `/config.js`뿐입니다. 그 밖의 파일은 404입니다.
+- 서버가 내려주는 파일은 `index.html`, `prompts/recommend-prompt.md`, `/config.js`뿐입니다. 그 밖의 파일은 404입니다.
 - 에이전트가 답을 안 쓰면 150초 뒤 504를 돌려주고, 앱은 규칙 추천으로 대신합니다.
 - `server/tests/queue/`는 git에 올라가지 않습니다.
 
@@ -153,7 +153,7 @@
 
 ## 알아 둘 점
 
-- `config.js`와 `prompts/system-prompt.md`는 웹에 공개되는 파일입니다. 키나 비밀번호를 적지 마세요.
+- `config.js`와 `prompts/recommend-prompt.md`는 웹에 공개되는 파일입니다. 키나 비밀번호를 적지 마세요.
 - AI가 목록 밖의 오름을 말하거나 형식을 어기면 앱이 걸러 냅니다. 하지만 목록 안 정보를 잘못 설명하는 것(지어낸 코스 내용 등)까지는 걸러 내지 못합니다. 고정 지시에서 지어내지 말라고 막아 두었습니다.
 - 새 19곳은 `확인 필요`가 있는 값이라 AI 설명도 그 영향을 받습니다. 고정 지시가 그런 오름에는 "가기 전에 확인" 안내를 넣게 합니다.
 - 실제 AI(Anthropic)로는 아직 시험하지 못했습니다. 가짜 AI 서버로 성공과 실패(없는 오름 번호, JSON이 아닌 답)를 시험했고, 키 없이 시작하면 안내를 보여 주고 멈추는 것도 확인했습니다.
