@@ -88,7 +88,20 @@ try {
               Start-Sleep -Milliseconds 200
               try { $ans = $json.DeserializeObject([IO.File]::ReadAllText($resFile, $utf8)) } catch { $ans = $null }
               if ($ans -isnot [System.Collections.IDictionary] -or $ans['answer'] -isnot [string] -or -not $ans['answer'].Trim() -or $ans['answer'].Length -gt 400) { $status = 502; Send-Json $ctx 502 @{ error = '답 형식 오류' } }
-              else { $status = 200; Send-Json $ctx 200 @{ answer = $ans['answer'].Trim() } }
+              else {
+                $out = @{ answer = $ans['answer'].Trim() }
+                # 코스 카드: 오름 번호가 목록에 있고 모양이 맞을 때만 전달 (틀리면 글 답만 보냄)
+                $c = $ans['course']
+                if ($c -is [System.Collections.IDictionary] -and $c['summary'] -is [string] -and $c['summary'].Length -le 60 -and $c['stops'] -is [System.Collections.IEnumerable] -and $c['stops'] -isnot [string]) {
+                  $okIds = @($oreumsData['oreums'] | ForEach-Object { [string]$_['id'] }); $stops = @(); $seen = @{}; $good = $true
+                  foreach ($s in @($c['stops'])) {
+                    if ($s -isnot [System.Collections.IDictionary] -or -not ($okIds -contains [string]$s['id']) -or $seen[[string]$s['id']] -or $s['reason'] -isnot [string] -or -not $s['reason'].Trim() -or $s['reason'].Length -gt 80) { $good = $false; break }
+                    $seen[[string]$s['id']] = $true; $stops += @{ id = [int]$s['id']; reason = $s['reason'].Trim() }
+                  }
+                  if ($good -and $stops.Count -ge 1 -and $stops.Count -le 3) { $out['course'] = @{ summary = $c['summary'].Trim(); stops = $stops } }
+                }
+                $status = 200; Send-Json $ctx 200 $out
+              }
             }
             Remove-Item $reqFile, $resFile -Force -ErrorAction SilentlyContinue
           }

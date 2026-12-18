@@ -85,6 +85,20 @@
   #cw .msg.think { color: var(--ink-2); animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .45; } }
   @media (prefers-reduced-motion: reduce) { #cw .msg.think { animation: none; } }
+  #cw .ccard { align-self: stretch; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  #cw .csum { margin: 0 0 8px; padding: 6px 10px; background: var(--citrus-soft); border-radius: 10px; font-size: 13px; }
+  #cw .csum b { color: var(--citrus); margin-right: 6px; }
+  #cw .cstop { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  #cw .cstop:first-of-type { border-top: 0; }
+  #cw .cn { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--sea); color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  #cw .cstop b { font-size: 15px; }
+  #cw .cmeta { font-size: 12.5px; color: var(--sea); font-weight: 700; margin: 1px 0 2px; }
+  #cw .cstop p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+  #cw .cbtns { display: grid; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+  #cw .cb { min-height: 44px; border-radius: 10px; font-weight: 700; font-size: 14.5px; border: 2px solid var(--sea); background: #fff; color: var(--sea); }
+  #cw .cb.pick { background: var(--citrus); border-color: var(--citrus); color: #fff; }
+  #cw .cb:disabled { background: #e3e9f1; border-color: #9aa7ba; border-style: dashed; color: #4a566a; cursor: not-allowed; }
+  #cw .cdone { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 700; color: var(--sea); text-align: center; }
   #cw .inputbar { display: flex; gap: 8px; padding: 8px 12px 12px; }
   #cw .inputbar input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 11px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
   #cw .inputbar input:focus { outline: none; border-color: var(--sea); }
@@ -1097,12 +1111,23 @@ function placeChat() {   // 앱 화면(휴대폰 틀)의 오른쪽 아래에 맞
   const fab = document.getElementById('cwfab'), panel = document.getElementById('cwpanel');
   fab.style.right = right + 'px'; fab.style.bottom = bottom + 'px';
   panel.style.right = right + 'px'; panel.style.bottom = (bottom + 66) + 'px';
-  panel.style.width = Math.min(360, r.width - 28) + 'px'; panel.style.height = Math.min(520, window.innerHeight - bottom - 90) + 'px';
+  panel.style.width = Math.min(360, r.width - 2 * ins - 34) + 'px'; panel.style.height = Math.min(520, window.innerHeight - bottom - 90) + 'px';
+}
+// 코스 카드: 이름·시간·난이도는 앱 안 데이터(DATA)에서 채움. 확인 중인 값은 값을 보여 주지 않고 '확인 중'이라고만 씀
+const stopTime = o => (o.needsCheck || []).includes('walkMinutes') ? '시간 확인 중' : `${range(walkOf(o))}${o.walkMinutes.summitOneWay ? '' : ' (한 바퀴)'}`;
+const stopLevel = o => (o.needsCheck || []).includes('difficulty') ? '난이도 확인 중' : `난이도 ${o.difficulty}`;
+function courseHtml(c, mi, active) {
+  return `<div class="ccard" aria-label="오름 코스 제안">
+    <p class="csum"><b>내 조건</b> ${esc(c.summary)}</p>
+    ${c.stops.map((s, i) => `<div class="cstop"><span class="cn" aria-label="${i + 1}번째">${i + 1}</span><div><b>${esc(s.o.name)}</b><div class="cmeta">${esc(stopTime(s.o))} · ${esc(stopLevel(s.o))}</div><p>${esc(s.reason)}</p></div></div>`).join('')}
+    ${c.done ? '<p class="cdone">이 코스로 정했어</p>' : `<div class="cbtns"><button type="button" class="cb pick" data-act="pick" data-mi="${mi}" ${active ? '' : 'disabled'}>이 코스로 정하기</button><button type="button" class="cb" data-act="change" data-mi="${mi}" ${active ? '' : 'disabled'}>조건 바꾸기</button></div>`}
+  </div>`;
 }
 function renderChat() {
   const c = state.chat, on = !!AI.chatEndpoint, inp = document.getElementById('chatq');
+  const lastCourse = c.msgs.map(m => !!m.course).lastIndexOf(true);
   document.getElementById('cwsub').textContent = on ? '저장된 오름 정보로만 답해' : '아직 연결되지 않았어';
-  document.getElementById('msgs').innerHTML = c.msgs.map(m => `<div class="msg ${m.role === 'me' ? 'me' : 'bot'}">${esc(m.text)}</div>`).join('') + (c.busy ? '<div class="msg bot think">생각하는 중…</div>' : '');
+  document.getElementById('msgs').innerHTML = c.msgs.map((m, i) => (m.text ? `<div class="msg ${m.role === 'me' ? 'me' : 'bot'}">${esc(m.text)}</div>` : '') + (m.course ? courseHtml(m.course, i, i === lastCourse && !c.busy) : '')).join('') + (c.busy ? '<div class="msg bot think">생각하는 중…</div>' : '');
   const box = document.getElementById('msgs'); box.scrollTop = box.scrollHeight;
   inp.disabled = !on || c.busy; document.querySelector('#chatform button').disabled = !on || c.busy;
 }
@@ -1115,7 +1140,8 @@ function toggleChat(open) {
 }
 async function sendChat(q) {
   const c = state.chat;
-  const history = c.msgs.filter(m => !m.hello && !m.err).map(m => ({ role: m.role === 'me' ? 'user' : 'bot', text: m.text }));
+  const history = c.msgs.filter(m => !m.hello && !m.err && !m.local).map(m => ({ role: m.role === 'me' ? 'user' : 'bot',
+    text: m.text + (m.course ? ` [코스 조건: ${m.course.summary} / ${m.course.stops.map((s, i) => `${i + 1}) ${s.o.name}`).join(' ')}${m.course.done ? ' / 사용자가 이 코스로 정함' : ''}]` : '') }));
   c.msgs.push({ role: 'me', text: q }); c.busy = true; renderChat();
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), AI.timeoutMs);
   try {
@@ -1123,7 +1149,7 @@ async function sendChat(q) {
     if (!res.ok) throw new Error('서버 응답 ' + res.status);
     const a = await res.json();
     if (typeof a.answer !== 'string' || !a.answer.trim()) throw new Error('답이 비었어요');
-    c.msgs.push({ role: 'bot', text: a.answer.trim() });
+    c.msgs.push({ role: 'bot', text: a.answer.trim(), course: parseCourse(a.course) });
   } catch (e) {
     console.warn('오름 도우미 실패:', e.message);
     c.msgs.push({ role: 'bot', text: '지금은 답을 못 가져왔어. 잠시 뒤에 다시 물어봐 줘.', err: true });
@@ -1131,6 +1157,25 @@ async function sendChat(q) {
   c.busy = false; renderChat();
   if (c.open) { const i = document.getElementById('chatq'); if (!i.disabled) i.focus(); }
 }
+// 코스 답은 모양이 맞고 오름이 앱 목록에 있을 때만 카드로 보여 줌 (아니면 글 답만 보임)
+function parseCourse(x) {
+  if (!x || typeof x.summary !== 'string' || !x.summary.trim() || x.summary.length > 60 || !Array.isArray(x.stops) || x.stops.length < 1 || x.stops.length > 3) return null;
+  const seen = new Set(), stops = [];
+  for (const s of x.stops) {
+    const o = s && byId(s.id);
+    if (!o || seen.has(o.id) || typeof s.reason !== 'string' || !s.reason.trim() || s.reason.length > 80) return null;
+    seen.add(o.id); stops.push({ o, reason: s.reason.trim() });
+  }
+  return { summary: x.summary.trim(), stops, done: false };
+}
+document.getElementById('msgs').onclick = e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled || state.chat.busy) return;
+  const m = state.chat.msgs[+b.dataset.mi]; if (!m || !m.course) return;
+  if (b.dataset.act === 'pick') {
+    m.course.done = true;
+    state.chat.msgs.push({ role: 'bot', local: true, text: '좋아, 이 코스로 정했어. 가기 전에 날씨랑 길 상태는 꼭 확인해 줘.' }); renderChat();
+  } else sendChat('조건 바꾸기');
+};
 document.getElementById('cwfab').onclick = () => toggleChat(!state.chat.open);
 document.getElementById('cwx').onclick = () => toggleChat(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.chat.open) toggleChat(false); });
