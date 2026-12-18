@@ -53,6 +53,21 @@
   .card .big b { font-size: 28px; color: var(--sea); line-height: 1; }
   .card .big span { font-size: 13px; color: var(--ink-2); }
   /* 오름 그림: 이미지가 없거나 못 불러오면 콘셉트 색(바다 파랑 + 귤 포인트) 기본 그림이 보임. 'AI로 만든 이미지' 표시는 실제 그림이 있을 때만 */
+  /* 처음 화면, 계정 */
+  .start .choice { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; color: var(--ink); }
+  .start .choice b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .start .choice span { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+  .start .choice.main { border-color: var(--sea); background: var(--sea-soft); }
+  .start .choice:disabled { background: #e3e9f1; border: 2px dashed #9aa7ba; color: #4a566a; cursor: not-allowed; }
+  .acct { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+  .acct button { min-height: 44px; background: none; border: 0; color: var(--sea); font-weight: 700; text-decoration: underline; font-size: 13px; white-space: nowrap; }
+  .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 12px; }
+  .tabs2 button { min-height: 44px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-weight: 700; color: var(--ink-2); }
+  .tabs2 button[aria-selected="true"] { border-color: var(--sea); background: var(--sea-soft); color: var(--sea); }
+  .authform label { display: block; font-weight: 700; margin: 10px 0 4px; }
+  .authform input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+  .authform input:focus { outline: none; border-color: var(--sea); }
+  .aerr { min-height: 22px; margin: 8px 0; color: var(--citrus); font-weight: 700; font-size: 14px; }
   /* 추천 결과 화면 */
   .lv { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sea-soft); color: var(--sea); margin-left: auto; white-space: nowrap; align-self: center; }
   .lv.lv-어려움 { background: var(--citrus-soft); color: var(--citrus); }
@@ -718,8 +733,30 @@ const AVATAR = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="
 <path d="M15.5 27 Q20 31 24.5 27" fill="none" stroke="#14263f" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 const state = { season: false, rainy: false, within30: false, autumn: false, spring: false, picked: null, went: null, visited: false, ratings: {}, stars: 0 };
-try { state.ratings = JSON.parse(localStorage.getItem('jeju-ratings') || '{}'); } catch (e) {}
-const saveRatings = () => { try { localStorage.setItem('jeju-ratings', JSON.stringify(state.ratings)); } catch (e) {} };
+// ── 계정: '로그인 없이 쓰기'(기록을 어디에도 저장하지 않음) / '로그인하고 쓰기'(기록을 서버의 JSON 파일에 저장) ──
+const ACCT = (window.AI_CONFIG || {}).accountApi || '';   // 비어 있으면 서버가 없는 것: 로그인 기능은 쓸 수 없음
+state.account = { mode: null, id: null };                  // mode: null(아직 안 고름) | 'guest' | 'user'
+state.courses = [];
+let saveTimer;
+const saveRatings = () => saveRecords();
+function saveRecords() {
+  if (state.account.mode !== 'user' || !ACCT) return;      // 로그인 없이 쓰면 저장하지 않음 (브라우저에도, 서버에도)
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => fetch(ACCT + '/records', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ records: { taste: state.taste, ratings: state.ratings, courses: state.courses } }) }).catch(() => {}), 400);
+}
+function applyUser(u) {
+  state.account = { mode: 'user', id: u.id };
+  const rec = u.records || {};
+  state.ratings = rec.ratings || {}; state.taste = rec.taste || null; state.courses = rec.courses || []; state.visited = !!state.taste;
+}
+async function logout() {
+  try { await fetch(ACCT + '/logout', { method: 'POST' }); } catch (e) {}
+  state.account = { mode: null, id: null }; state.taste = null; state.ratings = {}; state.courses = []; state.visited = false;
+  state.ai = { status: 'idle', picks: [], showRule: false }; state.chat.msgs = [state.chat.msgs[0]]; state.chat.busy = false; toggleChat(false);
+  try { sessionStorage.removeItem('jeju-mode'); } catch (e) {}
+  go('#/start');
+}
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const range = ([a, b]) => a === b ? `${a}분` : `${a}~${b}분`;
@@ -779,7 +816,7 @@ function taste() {
   app.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { state.tasteDraft[Q.key] = b.dataset.opt; taste(); });
   document.getElementById('tnext').onclick = () => {
     if (!last) { state.tasteStep++; return taste(); }
-    state.taste = { ...state.tasteDraft }; state.visited = true; state.more = 0; state.picking = false; state.ai = { status: 'idle', picks: [], showRule: false }; go('#/result');
+    state.taste = { ...state.tasteDraft }; state.visited = true; saveRecords(); state.more = 0; state.picking = false; state.ai = { status: 'idle', picks: [], showRule: false }; go('#/result');
   };
 }
 
@@ -983,6 +1020,7 @@ function home() {
   const askRate = state.went && !state.ratings[state.went]; // 다녀왔다고 눌렀을 때만 배너
   app.innerHTML = `<main class="screen">
     <div class="top"><h1>오늘 어디 갈까?</h1><span>귤이가 골라 봤어</span></div>
+    ${acctBar()}
     ${askRate ? `<div class="banner"><span>다녀왔어? 별점 하나만 남겨 줘.</span><button data-go="#/rate">별점 남기기</button></div>` : ''}
     ${say(msg)}
     ${state.taste ? `<p class="tastenote"><span>내 취향: ${esc(Object.values(state.taste).join(' · '))}</span><button id="tclear">취향 지우기</button></p>` : ''}
@@ -1003,7 +1041,8 @@ function home() {
     <p class="foot">오름 ${O.length}곳 정보 · 높이와 걷는 시간은 대략이에요.</p>
   </main>`;
   document.getElementById('totaste').onclick = () => { state.tasteStep = 0; state.tasteDraft = { ...(state.taste || {}) }; go('#/taste'); };
-  const tc = document.getElementById('tclear'); if (tc) tc.onclick = () => { state.taste = null; home(); };
+  const lo = document.getElementById('alogout'); if (lo) lo.onclick = logout;
+  const tc = document.getElementById('tclear'); if (tc) tc.onclick = () => { state.taste = null; saveRecords(); home(); };
   app.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { state.visited = true; state[b.dataset.chip] = !state[b.dataset.chip]; home(); });
 }
 
@@ -1173,6 +1212,7 @@ document.getElementById('msgs').onclick = e => {
   const m = state.chat.msgs[+b.dataset.mi]; if (!m || !m.course) return;
   if (b.dataset.act === 'pick') {
     m.course.done = true;
+    if (state.account.mode === 'user') { state.courses.push({ at: new Date().toISOString().slice(0, 10), summary: m.course.summary, stops: m.course.stops.map(s => s.o.name) }); saveRecords(); }
     state.chat.msgs.push({ role: 'bot', local: true, text: '좋아, 이 코스로 정했어. 가기 전에 날씨랑 길 상태는 꼭 확인해 줘.' }); renderChat();
   } else sendChat('조건 바꾸기');
 };
@@ -1186,15 +1226,73 @@ document.getElementById('chatform').onsubmit = e => {
 };
 window.addEventListener('resize', placeChat);
 placeChat(); renderChat();
+// ── 처음 화면(로그인 없이/하고)과 가입·로그인 화면 ──
+const acctBar = () => state.account.mode === 'user'
+  ? `<p class="acct"><span><b>${esc(state.account.id)}</b> · 기록 저장 중</span><button type="button" id="alogout">로그아웃</button></p>`
+  : `<p class="acct"><span>로그인 안 함 · 기록은 저장되지 않아</span>${ACCT ? '<button type="button" data-go="#/auth">로그인하기</button>' : ''}</p>`;
+function start() {
+  app.innerHTML = `<main class="screen start">
+    <h1 class="title">제주 오름, 귤이랑 골라 보자</h1>
+    ${say('안녕, 나는 귤이야. 어떻게 쓸래?')}
+    <button class="choice" id="guest" type="button"><b>로그인 없이 쓰기</b><span>지금처럼 바로 써. 취향, 별점, 코스는 어디에도 저장되지 않아.</span></button>
+    <button class="choice main" id="loginuse" type="button" ${ACCT ? '' : 'disabled'}><b>로그인하고 쓰기</b><span>${ACCT ? '아이디와 비밀번호만 있으면 가입할 수 있어. 취향, 별점, 정한 코스가 저장돼.' : '지금은 서버가 없어서 쓸 수 없어.'}</span></button>
+  </main>`;
+  document.getElementById('guest').onclick = () => { state.account = { mode: 'guest', id: null }; try { sessionStorage.setItem('jeju-mode', 'guest'); } catch (e) {} go('#/home'); };
+  document.getElementById('loginuse').onclick = () => { state.authTab = 'login'; go('#/auth'); };
+}
+function auth() {
+  if (!ACCT) return go('#/start');
+  const signup = state.authTab === 'signup';
+  app.innerHTML = `<main class="screen">
+    <button class="back" data-go="${state.account.mode === 'guest' ? '#/home' : '#/start'}">‹ ${state.account.mode === 'guest' ? '돌아가기' : '처음으로'}</button>
+    <h2 class="title">${signup ? '가입하기' : '로그인'}</h2>
+    <div class="tabs2" role="tablist"><button type="button" role="tab" aria-selected="${!signup}" data-tab="login">로그인</button><button type="button" role="tab" aria-selected="${signup}" data-tab="signup">가입</button></div>
+    <form id="authform" class="authform" novalidate>
+      <label for="aid">아이디</label>
+      <input id="aid" name="username" type="text" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" ${signup ? 'placeholder="영어 소문자, 숫자, _ 로 4~20자"' : ''}>
+      <label for="apw">비밀번호</label>
+      <input id="apw" name="password" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" maxlength="64" ${signup ? 'placeholder="8자 이상"' : ''}>
+      <p class="aerr" id="aerr" role="alert"></p>
+      <button class="btn primary" type="submit" id="asub">${signup ? '가입하고 시작하기' : '로그인'}</button>
+    </form>
+    <p class="foot">${signup ? '이름, 전화번호, 이메일은 받지 않아. 비밀번호는 암호화(해시)해서만 저장해.' : '로그인하면 저장해 둔 취향, 별점, 정한 코스가 돌아와.'}</p>
+  </main>`;
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.authTab = b.dataset.tab; auth(); });
+  document.getElementById('authform').onsubmit = async e => {
+    e.preventDefault();
+    const id = document.getElementById('aid').value.trim(), pw = document.getElementById('apw').value, err = document.getElementById('aerr'), btn = document.getElementById('asub');
+    if (!id || !pw) { err.textContent = '아이디와 비밀번호를 적어 줘.'; return; }
+    btn.disabled = true; err.textContent = '';
+    try {
+      const res = await fetch(ACCT + (signup ? '/signup' : '/login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, password: pw }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.user) throw new Error(j.error || '잘 안 됐어. 다시 해 줘.');
+      applyUser(j.user); try { sessionStorage.removeItem('jeju-mode'); } catch (e2) {}
+      toast(signup ? '가입했어. 환영해!' : '로그인했어.'); go('#/home');
+    } catch (e3) {
+      err.textContent = e3 instanceof TypeError ? '서버에 연결하지 못했어.' : e3.message;
+      document.getElementById('apw').value = ''; btn.disabled = false;
+    }
+  };
+}
+
 function route() {
   const [, page, arg] = (location.hash || '#/home').split('/');
+  const gate = page === 'start' || page === 'auth';
+  if (!state.account.mode && !gate) return go('#/start');            // 처음에는 꼭 둘 중 하나를 고르게 함
+  if (state.account.mode && page === 'start') return go('#/home');
+  cw.style.display = (gate || !state.account.mode) ? 'none' : '';
   if (page !== 'rate') state.stars = 0;
-  ({ detail: () => detail(arg), picked, rate, taste, result }[page] || home)();
+  ({ detail: () => detail(arg), picked, rate, taste, result, start, auth }[page] || home)();
   app.scrollTop = 0; window.scrollTo(0, 0); if (typeof placeChat === 'function') placeChat();
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) go(t.dataset.go); });
 window.addEventListener('hashchange', route);
-route();
+(async function boot() {   // 로그인 표(쿠키)가 살아 있으면 바로 로그인 상태로 시작
+  try { if (ACCT) { const j = await (await fetch(ACCT + '/me')).json(); if (j.user) applyUser(j.user); } } catch (e) {}
+  if (!state.account.mode) { try { if (sessionStorage.getItem('jeju-mode') === 'guest') state.account.mode = 'guest'; } catch (e) {} }
+  route();
+})();
 </script>
 </body>
 </html>

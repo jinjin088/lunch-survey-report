@@ -12,3 +12,7 @@ config.local.js
 # 서버 시험 중 생기는 파일
 server/tests/last-request.txt
 server/tests/queue/
+# test-server accounts and records (ids, password hashes, user records) - never commit
+server/data/users.json
+server/data/users.json.tmp
+server/data/*.bak
